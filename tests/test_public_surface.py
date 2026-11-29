@@ -50,7 +50,7 @@ class PublicSurfaceTests(unittest.TestCase):
         app=(SITE/"assets/app.js").read_text(encoding="utf-8")
         import json
         menu=json.loads((SITE/"data/menu.json").read_text(encoding="utf-8"))["visible"]
-        expected={"overview":True,"finance":True,"units":False,
+        expected={"overview":False,"finance":False,"units":False,
                   "chinh-thuc":False,"tam-thoi":False,"nhan-xet":False,
                   "dang-phi":False,"qa-all":True,"qa-tthc":True,
                   "qa-stdv":True,"qa-csdl":True,
@@ -322,7 +322,8 @@ class PublicSurfaceTests(unittest.TestCase):
         # The home hero remains, but the finance category must not repeat it.
         for page in ("index.html","hoi-dap.html"):
             html=(SITE / page).read_text(encoding="utf-8")
-            self.assertIn('>Thống kê đảng phí <span>↗</span>',html)
+            self.assertNotIn('>Thống kê đảng phí <span>↗</span>',html)
+            self.assertIn('data-view="qa-all">Tra cứu hỏi – đáp',html)
             self.assertNotIn("Khám phá thống kê",html)
             self.assertIn("assets/app.js?v=20261114-qa-workflow-v9",html)
         # The repeated three KPI cards in the detail view are removed.

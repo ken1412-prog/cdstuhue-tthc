@@ -376,7 +376,7 @@ def main():
         print(f'Stats export unavailable ({type(exc).__name__}); publishing empty stats safely')
     print('Stats groups ready: ' + ', '.join(stats['modules']) if stats['modules'] else 'Stats groups ready: none')
     # Visibility defaults are safe even before the owner's Apps Script is redeployed.
-    defaults={'overview':True,'finance':True,'units':False,
+    defaults={'overview':False,'finance':False,'units':False,
               'chinh-thuc':False,'tam-thoi':False,'nhan-xet':False,'dang-phi':False,
               'qa-all':True,'qa-tthc':True,'qa-stdv':True,'qa-csdl':True,
               'resources':False,'reports':False,'guide':False,'assistant':True}
@@ -390,6 +390,10 @@ def main():
                     menu['visible'][key]=flags[key]
     except (ValueError,RuntimeError,OSError,KeyError,TimeoutError,TypeError) as exc:
         print(f'Menu feed unavailable ({type(exc).__name__}): using default menu visibility')
+    # Temporary QA-only publication: the external menu cannot reactivate old finance figures.
+    for key in menu['visible']:
+        if key not in ('qa-all','qa-tthc','qa-stdv','qa-csdl','assistant'):
+            menu['visible'][key]=False
     print('Hidden navigation categories: '+', '.join(k for k,v in menu['visible'].items() if not v))
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
     OUTPUT.write_text(json.dumps(qa,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

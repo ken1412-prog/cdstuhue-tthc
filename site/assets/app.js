@@ -38,14 +38,17 @@ const demoProgress=[
 {unit:'Đơn vị minh họa B',procedure:'dang-phi',progress:79,received:125,completed:99,updated:'2026-10-23',public:true,demo:true},
 {unit:'Đơn vị minh họa C',procedure:'dang-phi',progress:54,received:88,completed:47,updated:'2026-10-23',public:true,demo:true}
 ];
-const MENU_DEFAULTS={'overview':true,'finance':true,'units':false,
+const MENU_DEFAULTS={'overview':false,'finance':false,'units':false,
  'chinh-thuc':false,'tam-thoi':false,'nhan-xet':false,'dang-phi':false,
  'qa-all':true,'qa-tthc':true,'qa-stdv':true,'qa-csdl':true,
  'resources':false,'reports':false,'guide':false,'assistant':true};
-const state={menu:{...MENU_DEFAULTS},menuReady:true,pendingView:null,qa:[],qaLoading:true,qaLoadError:false,progress:[],finance:null,stats:null,statsCheck:'checking',paymentArchive:null,paymentHistory:[],paymentQuery:'',paymentStatus:'all',paymentSort:'rank',view:'overview',filter:'',query:'',unitQuery:'',sort:'default',page:0,generatedAt:'',demo:false,local:false,loadError:null};
-const NAV_FALLBACK=['overview','finance','qa-all','qa-tthc','qa-stdv','qa-csdl',
+const state={menu:{...MENU_DEFAULTS},menuReady:true,pendingView:null,qa:[],qaLoading:true,qaLoadError:false,progress:[],finance:null,stats:null,statsCheck:'checking',paymentArchive:null,paymentHistory:[],paymentQuery:'',paymentStatus:'all',paymentSort:'rank',view:'qa-all',filter:'',query:'',unitQuery:'',sort:'default',page:0,generatedAt:'',demo:false,local:false,loadError:null};
+const NAV_FALLBACK=['qa-all','qa-tthc','qa-stdv','qa-csdl',
   'resources','reports','guide','units','chinh-thuc','tam-thoi','nhan-xet','dang-phi'];
+// Temporary public mode: only approved Q&A is accessible until finance is verified.
+const PUBLIC_QA_ONLY=true;
 function viewAllowed(id){return id==='closed'||(id!=='assistant'&&
+ (!PUBLIC_QA_ONLY||id.startsWith('qa-'))&&
  Object.prototype.hasOwnProperty.call(MENU_DEFAULTS,id)&&state.menu[id]===true);}
 function firstVisibleView(){return NAV_FALLBACK.find(id=>viewAllowed(id))||'closed';}
 function procedureMenu(){
@@ -428,7 +431,7 @@ function refreshLivePublished(){
   loadApprovedLiveScript('menu','cdstuhueMenuReceive',applyLiveMenu)
  ]);
 }
-function updateGlobal(){const q=published(),by=g=>q.filter(x=>x.group===g).length;const qc=state.qaLoading&&!state.demo?'…':null;$('#qaTotalSide').textContent=qc??q.length;$('#qaTthcSide').textContent=qc??by('tthc');$('#qaStdvSide').textContent=qc??by('stdv');$('#qaCsdlSide').textContent=qc??by('csdl');const approvedDate=state.stats?.period===currentReportMonth()?state.stats.approvedDate:null;
+function updateGlobal(){const q=published(),by=g=>q.filter(x=>x.group===g).length;const qc=state.qaLoading&&!state.demo?'…':null;$('#qaTotalSide').textContent=qc??q.length;$('#qaTthcSide').textContent=qc??by('tthc');$('#qaStdvSide').textContent=qc??by('stdv');$('#qaCsdlSide').textContent=qc??by('csdl');const approvedDate=PUBLIC_QA_ONLY?String(state.generatedAt||'').slice(0,10):(state.stats?.period===currentReportMonth()?state.stats.approvedDate:null);
  const approvedMatch=typeof approvedDate==='string'?approvedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/):null;
  const approvedFull=approvedMatch?approvedMatch[3]+'/'+approvedMatch[2]+'/'+approvedMatch[1]:state.statsCheck==='checking'?'Đang đồng bộ':'—';
  const approvedShort=approvedMatch?approvedMatch[3]+'/'+approvedMatch[2]:state.statsCheck==='checking'?'…':'—';
@@ -905,7 +908,7 @@ function route(view,{replace=false}={}){closePaymentDetail();
 }
 function syncFromUrl(){
  const url=new URL(location.href),v=url.searchParams.get('view');
- const requested=v||(/hoi-dap\.html$/.test(url.pathname)?'qa-all':'overview');
+ const requested=v||'qa-all';
  if(!state.menuReady)state.pendingView=requested;
  state.view=viewAllowed(requested)?requested:firstVisibleView();
  state.query='';state.page=0;

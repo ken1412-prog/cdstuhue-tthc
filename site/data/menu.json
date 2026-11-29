@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "visible": {
-    "overview": true,
-    "finance": true,
+    "overview": false,
+    "finance": false,
     "units": false,
     "chinh-thuc": false,
     "tam-thoi": false,
