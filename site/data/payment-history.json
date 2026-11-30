@@ -2,6 +2,10 @@
   "schema": 1,
   "months": [
     {
+      "period": "2026-11",
+      "closed": true
+    },
+    {
       "period": "2026-10",
       "closed": true
     }
