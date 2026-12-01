@@ -871,7 +871,7 @@ function cdstuhuePreflightExcel4_() {
         const filename=String(f.getName()||'Excel').slice(0,160);
         if(matched.length===0)throw Error(
           'Sai mẫu Excel: '+filename+
-          '. Bốn nguồn yêu cầu: thu nộp tổng hợp 46 Đảng bộ, tổng thành phố 1 dòng, chưa khai báo, ngân hàng. '+
+          '. Bốn nguồn yêu cầu: 46 Đảng bộ, tổng thành phố, ngân hàng và TTHC (bộ mới) hoặc chưa khai báo (bộ cũ). '+
           'Không dùng danh sách chi tiết từng đảng viên thay cho báo cáo tổng hợp.');
         throw Error('Excel có nhiều sheet khớp mẫu: '+filename+
           '. Kiểm tra và giữ một sheet đúng loại báo cáo.');
@@ -880,15 +880,26 @@ function cdstuhuePreflightExcel4_() {
       if(report.sources[type])throw Error('Trùng loại Excel: '+type);
       report.sources[type]={file:f.getName(),...cdstuhueExcelValidate_(type,matched[0].sh)};
     }
-    if(['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'].some(k=>!report.sources[k]))
-      throw Error('Cần đủ 46 đơn vị, tổng thành phố, chưa khai báo và ngân hàng');
+    const tthcBatch=!!report.sources.TTHC;
+    const requiredKeys=tthcBatch?['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG']:
+      ['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
+    if(requiredKeys.some(k=>!report.sources[k]))
+      throw Error('Chưa đủ 4 loại báo cáo Excel khác nhau, kiểm tra nguồn TTHC/ngân hàng/thu nộp');
     const detailed=report.sources.THU_NOP,city=report.sources.THU_NOP_CITY;
     if(city.members<detailed.members||city.required<detailed.required||
-       city.received!==detailed.received||city.notFiled<detailed.notFiled)
-      throw Error('Số tổng thành phố không khớp báo cáo 46 đơn vị; dừng nạp');
-    const missingWarning=cdstuhueMissingCountReconcile_(
-      city.notFiled,report.sources.CHUA_KHAI.rows);
-    report.warnings=missingWarning?[missingWarning]:[];
+      (tthcBatch?city.received<detailed.received:
+        city.received!==detailed.received||city.notFiled<detailed.notFiled))
+      throw Error('Dữ liệu cấp thành phố thấp hơn 46 đơn vị hoặc số liệu cũ không khớp');
+    if(tthcBatch){
+      const diff=city.received-detailed.received;
+      report.warnings=diff?['CẢNH BÁO: tiền đã nộp cấp thành phố chênh '+
+        diff+' đồng so với 46 đơn vị. Giữ riêng hai nguồn; không tự cộng hay làm tròn.']:[];
+      report.sourceSchema='TTHC_V4';
+    }else{
+      const warning=cdstuhueMissingCountReconcile_(city.notFiled,report.sources.CHUA_KHAI.rows);
+      report.warnings=warning?[warning]:[];
+      report.sourceSchema='LEGACY_V3';
+    }
     report.reconciled=true;
     console.log(JSON.stringify(report)); // Aggregate counts only. Never log person/account data.
     return report;
@@ -952,7 +963,7 @@ function cdstuhueStageExcel4_() {
         const filename=String(f.getName()||'Excel').slice(0,160);
         if(matched.length===0)throw Error(
           'Sai mẫu Excel: '+filename+
-          '. Bốn nguồn yêu cầu: thu nộp tổng hợp 46 Đảng bộ, tổng thành phố 1 dòng, chưa khai báo, ngân hàng. '+
+          '. Bốn nguồn yêu cầu: 46 Đảng bộ, tổng thành phố, ngân hàng và TTHC (bộ mới) hoặc chưa khai báo (bộ cũ). '+
           'Không dùng danh sách chi tiết từng đảng viên thay cho báo cáo tổng hợp.');
         throw Error('Excel có nhiều sheet khớp mẫu: '+filename+
           '. Kiểm tra và giữ một sheet đúng loại báo cáo.');
@@ -964,15 +975,25 @@ function cdstuhueStageExcel4_() {
       DriveApp.getFileById(c.id).setName('CDSTUHUE STAGING '+obj.type+' '+label);
       output.sources[obj.type]={id:c.id,tab:targetTab,summary,sourceName:f.getName()};
     }
-    const keys=['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
-    if(keys.some(k=>!output.sources[k]))throw Error('Bộ bốn Excel thiếu một nguồn');
+    const tthcBatch=!!output.sources.TTHC;
+    const keys=tthcBatch?['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG']:
+      ['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
+    if(keys.some(k=>!output.sources[k]))throw Error('Bốn Excel thiếu loại báo cáo bắt buộc');
     const unit=output.sources.THU_NOP.summary,city=output.sources.THU_NOP_CITY.summary;
     if(city.members<unit.members||city.required<unit.required||
-       city.received!==unit.received||city.notFiled<unit.notFiled)
-      throw Error('Tổng thành phố và 46 Đảng bộ chưa đối chiếu khớp');
-    const missingWarning=cdstuhueMissingCountReconcile_(
-      city.notFiled,output.sources.CHUA_KHAI.summary.rows);
-    output.warnings=missingWarning?[missingWarning]:[];
+      (tthcBatch?city.received<unit.received:
+        city.received!==unit.received||city.notFiled<unit.notFiled))
+      throw Error('Tổng thành phố thấp hơn 46 đơn vị hoặc số liệu cũ không khớp');
+    if(tthcBatch){
+      const diff=city.received-unit.received;
+      output.warnings=diff?['CẢNH BÁO: tổng thành phố chênh '+
+        diff+' đồng so với 46 đơn vị; cần rà soát khi duyệt.']:[];
+      output.sourceSchema='TTHC_V4';
+    }else{
+      const warning=cdstuhueMissingCountReconcile_(city.notFiled,output.sources.CHUA_KHAI.summary.rows);
+      output.warnings=warning?[warning]:[];
+      output.sourceSchema='LEGACY_V3';
+    }
     output.reconciled=true;
     // Write a manifest ONLY to the private STATS HUB's staging tab.
     const hubId=props.getProperty('CDSTUHUE_STATS_HUB_ID');
@@ -981,7 +1002,7 @@ function cdstuhueStageExcel4_() {
     const tab=hub.getSheetByName('DU_LIEU_CHO_DUYET');
     if(!tab)throw Error('Không thấy tab DU_LIEU_CHO_DUYET trong STATS HUB');
     const names={THU_NOP:'Thu nộp 46 Đảng bộ',THU_NOP_CITY:'Tổng toàn thành phố',
-      CHUA_KHAI:'Chưa khai báo',NGAN_HANG:'Ngân hàng'};
+      CHUA_KHAI:'Chưa khai báo',TTHC:'Tình trạng xử lý TTHC',NGAN_HANG:'Ngân hàng'};
     const items=keys.map(k=>[k,names[k],output.sources[k].id,output.sources[k].tab,
       output.sources[k].summary.rows,'CHỜ XÁC NHẬN KỲ',output.sources[k].sourceName,
       'ĐẠT - CHỜ DUYỆT','Nháp riêng tư; chưa cập nhật NGUON_4_FILE']);
