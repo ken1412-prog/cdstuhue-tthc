@@ -30,7 +30,14 @@ class CurrentReportTests(unittest.TestCase):
         js=(SITE/"assets/app.js").read_text(encoding="utf-8")
         menu=json.loads((SITE/"data/menu.json").read_text(encoding="utf-8"))["visible"]
         self.assertTrue(menu["overview"])
-        self.assertFalse(menu["finance"])
+        self.assertTrue(menu["finance"])
+        for key in ("chinh-thuc","tam-thoi","nhan-xet","dang-phi"):
+            self.assertTrue(menu[key])
+        self.assertFalse(menu["units"])
+        self.assertIn("currentReportDetail(view)",js)
+        self.assertIn("procedureReportSummary(id)",js)
+        self.assertIn("if(id==='tthc-stats')",js)
+        self.assertIn("if(id==='bank-stats')",js)
         self.assertTrue(menu["qa-all"])
         self.assertIn("const PUBLIC_SNAPSHOT_AND_QA_ONLY=true;",js)
         self.assertIn("if(PUBLIC_SNAPSHOT_AND_QA_ONLY)return currentReportOverview();",js)

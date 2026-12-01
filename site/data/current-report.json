@@ -52,7 +52,7 @@
   },
   "payment": {
     "sourceDate": "01/12/2026",
-    "periodLabel": "Bản xuất ngày 01/12/2026",
+    "periodLabel": "Kỳ tháng 11/2026 · xuất ngày 01/12/2026",
     "city": {
       "totalMembers": 57260,
       "officialMembers": 57102,
@@ -74,5 +74,6 @@
       "overHundredPercentRows": 5
     },
     "caution": "Số liệu 46 đơn vị chưa khớp hoàn toàn với dòng tổng cấp thành phố; KPI sử dụng dòng tổng thành phố, không cộng hai cấp và chưa công khai bảng xếp hạng đơn vị."
-  }
+  },
+  "reportingPeriod": "2026-11"
 }
