@@ -1,0 +1,33 @@
+name: Validate TTHC V4 migration
+on:
+  push:
+    branches: [v4-tthc-publisher-20261201]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and migration regression
+        run: |
+          set -euo pipefail
+          node --check < apps-script/Code.gs
+          node --check < apps-script/CDSTUHUE_DEPLOY_SINGLE.gs
+          node --check < apps-script/admin-portal/AdminPortal.gs
+          node --check site/assets/app.js
+          node tests/test_admin_tthc_v4.js
+          node tests/test_admin_promotion.js
+          node tests/test_admin_portal.js
+          node tests/test_payment_schema_2026.js
+          node tests/test_excel_intake.js
+          node tests/test_live_stats_feed.js
+          node tests/test_ca_qs_stats.js
+          node tests/test_mobile_auto_refresh.js
+          python -m unittest discover -s tests -p 'test_current_report.py' -v

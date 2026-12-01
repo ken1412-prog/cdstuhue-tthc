@@ -59,7 +59,7 @@ assert.throws(()=>ctx.cdsReportV4Public_({...rawReport,tthc:{...rawReport.tthc,c
 const injected=JSON.parse(JSON.stringify(rawReport));injected.bank.accountNumbers=['SECRET'];injected.tthc.procedures[0].name='SECRET';
 assert(!JSON.stringify(ctx.cdsReportV4Public_(injected)).includes('SECRET'));
 for(const file of ['apps-script/Code.gs','apps-script/CDSTUHUE_DEPLOY_SINGLE.gs']){
- const src=fs.readFileSync(file,'utf8'),pub=vm.createContext({console,Utilities:{DigestAlgorithm:{SHA_256:'sha'},computeDigest:(_,s)=>Array.from(require('node:crypto').createHash('sha256').update(s).digest())}});
+ const src=fs.readFileSync(file,'utf8'),pub=vm.createContext({console,PropertiesService:{getScriptProperties:()=>({getProperty:()=>null})},Utilities:{DigestAlgorithm:{SHA_256:'sha'},computeDigest:(_,s)=>Array.from(require('node:crypto').createHash('sha256').update(s).digest())}});
  vm.runInContext(src,pub);
  const registry=['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG'].map(k=>[k,'','private-id','tab','1','2026-11']);
  const json=JSON.stringify(safe),meta=[['CDSTUHUE_REPORT_V4','APPROVED_AGGREGATES_ONLY',pub.cdsReportV4RegistryHash_(registry),'2026-11'],[json,pub.cdsReportV4Hash_(json),'','']];
