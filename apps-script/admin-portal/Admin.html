@@ -75,7 +75,7 @@ a{color:#21538a}.foot{margin-top:24px;text-align:center;font-size:12px;color:#6b
  </section>
  <section><h2>Nhập và kiểm tra 4 Excel</h2>
   <p class="muted"><strong>Bộ báo cáo mới:</strong> Thu nộp 46 Đảng bộ · Tổng thành phố · Ngân hàng cơ quan · Tình trạng xử lý TTHC (thay chỉ tiêu chưa khai báo cá nhân).</p>
-    <p class="muted"><strong>Chốt bảo vệ:</strong> Có thể kiểm tra và tạo nháp TTHC. Chuyển nguồn chính thức tạm khóa cho bộ mới đến khi mã xuất bản STATS HUB hỗ trợ TTHC; không mất dữ liệu gốc. Mẫu thu nộp mới chỉ có <strong>tổng tiền đã nộp</strong>, không có tổng tiền phải nộp; không tự suy ra số phải thu.</p>
+    <p class="muted"><strong>Chốt bảo vệ:</strong> Bộ TTHC chỉ được chuyển khi publisher V4 đã triển khai và cùng STATS HUB. Xác nhận chuyển nguồn cũng duyệt công khai các chỉ số tổng hợp trên Tổng quan; không công khai dữ liệu cá nhân hoặc xếp hạng. Mẫu thu nộp mới chỉ có <strong>tổng tiền đã nộp</strong>, không có tổng tiền phải nộp; không tự suy ra số phải thu.</p>
     <p class="muted">Cho 4 tệp Excel vào thư mục Drive đã cấu hình. Hệ thống tự tìm cột theo tiêu đề, kiểm tra số liệu và tạo 4 bản nháp riêng tư. Chưa tự đăng lên website.</p>
   <div id="excelConfig" class="muted"></div>
   <div class="actions">
@@ -326,7 +326,7 @@ $('promoteExcel').addEventListener('click',async()=>{
  const warning=$('promoteExcel').dataset.warning==='1'?
    '\nCẢNH BÁO: hai báo cáo lệch 1 hồ sơ; cả hai số liệu gốc được giữ nguyên theo nguồn.':'';
  if(!window.confirm('CHUYỂN NGUỒN CHÍNH THỨC cho kỳ '+$('promoteExcel').dataset.period+
-   '? Dữ liệu sẽ thay bốn nguồn hiện hành trong STATS HUB sau khi máy chủ đối chiếu lại.'+warning))return;
+   '? Dữ liệu sẽ thay bốn nguồn hiện hành trong STATS HUB sau khi máy chủ đối chiếu lại. Với bộ V4, bạn đồng thời duyệt công khai các chỉ số tổng hợp TTHC, ngân hàng cơ quan và thu nộp (không có dữ liệu cá nhân, số tài khoản hoặc xếp hạng).'+warning))return;
  setBusy(true);
  $('promotionFeedback').textContent='Đang đối chiếu và chuyển nguồn đã duyệt...';
  $('promotionFeedback').className='muted';

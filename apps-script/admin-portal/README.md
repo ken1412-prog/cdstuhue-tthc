@@ -90,3 +90,11 @@ Mã cập nhật `AdminPortal.gs` hiện nhận diện hàng tiêu đề TTHC, �
 6. Nhấn **1. Kiểm tra 4 Excel**. Nếu đạt, có thể dùng **2. Tạo bản nháp** và duyệt bản nháp. Chỉ duyệt nháp **không** thay nguồn chính thức hay công bố thông tin.
 
 **Chốt an toàn:** Với bộ có nguồn `TTHC` mới, nút **3. Chuyển nguồn chính thức** cố ý bị vô hiệu hóa, vì bộ xuất bản `Code.gs`/STATS HUB cũ vẫn đọc mã `CHUA_KHAI`. Không đổi thủ công mã `TTHC` thành `CHUA_KHAI` hoặc sửa `NGUON_4_FILE`. Cần nâng cấp toàn bộ tuyến publisher/source registry trước khi cho chuyển chính thức. Website công khai hiện có bản tổng hợp Excel 01/12 độc lập; việc kiểm tra/duyệt nháp mới chưa tự sửa bản web này.
+
+### V4 – chuyển nguồn chính thức và cập nhật trực tiếp
+
+1. Triển khai **Web App QA/stats công khai trước**, bằng `apps-script/Code.gs` (nếu dự án tách file) hoặc `apps-script/CDSTUHUE_DEPLOY_SINGLE.gs` (nếu dự án một file). Giữ URL `/exec` cũ và Script Properties. Kiểm tra `?kind=report-v4-capability` trả `reportV4:true`.
+2. Cập nhật `AdminPortal.gs` và `Admin.html` trong dự án riêng tư, lưu và triển khai phiên bản mới trên deployment hiện có. Không chạy bootstrap. Nếu Google hỏi quyền UrlFetchApp, chủ sở hữu cấp quyền cho dự án Admin.
+3. Bản nháp đã duyệt hợp lệ không cần tạo lại. Khi đủ 4 nguồn và publisher cùng STATS HUB, ô xác nhận bật; nhập đúng kỳ, đọc xác nhận công khai số tổng hợp rồi bấm chuyển.
+4. Admin tạo tab `BAO_CAO_V4_DUYET` và chuyển registry 4 nguồn đã kiểm tra, giữ các tab báo cáo V3 cũ như lịch sử, không ghi số V4 vào cột tiền phải thu hoặc bảng xếp hạng V3. Publisher chỉ đọc snapshot được duyệt khớp registry; Tổng quan cập nhật qua stats-live. Không đổi Excel gốc. Chỉ ba mã TTHC hiện được phép công bố; mã mới cần xem xét phạm vi trước khi bổ sung.
+5. Nếu lỗi hoặc publisher chưa triển khai, giữ nguồn cũ. JSON tĩnh 01/12 là bản dự phòng có ngày rõ ràng; dữ liệu live V4 sẽ thay thế khi kết nối được.

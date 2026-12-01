@@ -141,3 +141,53 @@ assert(rankRates.slice(0,11).every(rate=>rate===0));
 assert(rankRates.slice(11).every(rate=>rate===null));
 assert.equal(overview.cells[5][1],0,'0 paid divided by positive due = 0%');
 console.log('Owner promotion PASS: 35 zero-due entries remain null, 11 valid rates 0%.');
+
+// V4 acceptance: real promotion control path with synthetic aggregates,
+// explicit manifest and publisher readiness; legacy tabs remain intact.
+const fixture=require('../site/data/current-report.json');
+const pc=fixture.payment.city,pu=fixture.payment.subunits,pt=fixture.tthc,pb=fixture.bank;
+const v4keys=['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG'];
+const core={schema:'PAYMENT_STATUS_V4',requiredKnown:false,required:0};
+summary.THU_NOP={...core,rows:46,members:pu.totalMembers,paidCases:pu.paidCases,paidAmount:pu.paidAmountVnd,overHundredCount:pu.overHundredPercentRows};
+summary.THU_NOP_CITY={...core,rows:1,members:pc.totalMembers,official:pc.officialMembers,temporary:pc.temporaryMembers,exempt:pc.exemptMembers,adjustment:pc.awaitingCorrection,awaitingPayment:pc.awaitingPayment,paidCases:pc.paidCases,noRecord:pc.noRecord,paidAmount:pc.paidAmountVnd};
+summary.TTHC={rows:pt.procedures.length,inProgress:pt.inProgress,rejected:pt.rejected,completed:pt.completed,onTimeReported:pt.onTimeReported,lateReported:pt.lateReported,procedures:pt.procedures.map(x=>({code:x.code,name:x.name,progress:x.inProgress,rejected:x.rejected,completed:x.completed,onTime:x.onTimeReported,late:x.lateReported}))};
+summary.NGAN_HANG={rows:pb.totalOrganizations,registered:pb.configured,notRegistered:pb.notConfigured};
+v4keys.forEach((k,i)=>{stage.cells[i+1]=[k,k,ids[i],tabs[i],summary[k].rows,'2026-11-30',filenames[i],'ĐÃ DUYỆT',''];});
+context.Utilities.formatDate=(_,__,format)=>format==='yyyy-MM'?'2026-12':'2026-12-01';
+context.Utilities.DigestAlgorithm={SHA_256:'sha'};
+context.Utilities.computeDigest=(_,s)=>Array.from(require('node:crypto').createHash('sha256').update(s).digest());
+context.SpreadsheetApp.flush=()=>{};
+hub.insertSheet=name=>make(name,40,10);
+hub.deleteSheet=sh=>{for(const k of Object.keys(sheets))if(sheets[k]===sh)delete sheets[k]};
+const pending={mode:'STAGED_AWAITING_REVIEW',reconciled:true,sourceSchema:'TTHC_V4',signature:'batch-a',
+ sources:Object.fromEntries(v4keys.map((k,i)=>[k,{id:ids[i],tab:tabs[i],summary:summary[k]}]))};
+const oldLegacy=JSON.stringify(overview.cells),oldRank=JSON.stringify(ranking.cells),oldRegistry=JSON.stringify(registry.cells);
+context.cdsAdminV4PublisherReady_=()=>false;
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-11'),/manifest V4/);
+values.set('CDSTUHUE_PENDING_STAGE_JSON',JSON.stringify(pending));
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-11'),/Publisher V4/);
+assert.equal(JSON.stringify(registry.cells),oldRegistry);
+context.cdsAdminV4PublisherReady_=()=>true;
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-10'),/Xác nhận sai/);
+// Fault injection: writing the new source registry fails after the marker
+// was set PENDING. Existing active sources and stage status are restored.
+const originalRange=registry.getRange;let failOnce=true;
+registry.getRange=function(...args){const range=originalRange.apply(this,args);if(args[0]===2&&args[1]===1&&args[2]===4&&args[3]===8){const write=range.setValues;range.setValues=v=>{if(failOnce&&v.some(r=>r[0]==='TTHC')){failOnce=false;throw Error('simulated write failure')}return write(v)}}return range};
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-11'),/simulated write failure/);
+assert.equal(JSON.stringify(registry.cells),oldRegistry);
+assert(!sheets.BAO_CAO_V4_DUYET);
+registry.getRange=originalRange;
+const resultV4=context.cdsAdminPromoteStaged('VALID','DUYET 2026-11');
+assert.equal(resultV4.promoted,true);
+assert.deepEqual(registry.cells.slice(1,5).map(r=>r[0]),v4keys);
+assert(stage.cells.slice(1,5).every(r=>r[7]==='ĐÃ CHUYỂN NGUỒN'));
+assert.equal(JSON.stringify(overview.cells),oldLegacy);
+assert.equal(JSON.stringify(ranking.cells),oldRank);
+const published=JSON.parse(sheets.BAO_CAO_V4_DUYET.cells[1][0]);
+assert.equal(published.tthc.completed,34386);
+assert.equal(published.payment.city.paidAmountVnd,3945194000);
+assert.equal(published.payment.subunits.paidAmountVnd,3944939000);
+assert.equal(published.payment.city.required,undefined);
+assert(!JSON.stringify(published).includes('private_stage_sheet'));
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-11'),/đã được chuyển/);
+console.log('V4 full promotion, readiness gate, rollback and legacy preservation PASS');
