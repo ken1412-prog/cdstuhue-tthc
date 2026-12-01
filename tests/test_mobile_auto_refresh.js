@@ -71,7 +71,7 @@ async function main(){
  assert(src.includes("const menuTask=read('data/menu.json')"),'Menu refresh runs asynchronously');
  assert(src.includes("const qaTask=read('data/approved.json')"),'QA refresh runs independently');
  assert(src.includes("const statsTask=read('data/stats.json')"),'Stats refresh runs independently');
- assert(src.includes("await Promise.all([menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask])"),
+ assert(src.includes("await Promise.all([reportTask,menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask])"),
   'Independent public JSON requests must be concurrent');
  assert(src.includes("controller.abort()"),'Unresponsive requests must have a timeout');
  assert(src.includes('Đang kiểm tra danh sách câu hỏi đã duyệt công khai…'),'QA loading must be explicit, not empty');
@@ -84,7 +84,7 @@ async function main(){
   'Never present an unverified loading state as an approval failure');
  const firstPaint=src.slice(src.indexOf('async function loadDataCore(){'),
   src.indexOf('/* Live approved statistics:'));
- assert(firstPaint.includes('await Promise.all([menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask])'),
+ assert(firstPaint.includes('await Promise.all([reportTask,menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask])'),
   'All public JSON sources must run in parallel');
  assert(!firstPaint.includes('await Promise.all([refreshLiveStats()'),
   'A slow public endpoint must never block the first paint');
