@@ -108,6 +108,22 @@ jobs:
             git commit -m 'Add real public domain Trường Tiền bridge photo and light mask'
             git push origin HEAD:main
           fi
+      - name: Diagnose live V4 capability without private data
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          endpoint=json.load(open('site/data/questions-config.json'))['endpoint']
+          try:
+              with urllib.request.urlopen(endpoint+'?kind=report-v4-capability',timeout=25) as r:
+                  try:
+                      data=json.loads(r.read(16000))
+                      print('V4_CAPABILITY:', 'READY' if data.get('reportV4') is True else 'NOT_READY', 'error=', data.get('error') in ('Unknown public feed type','Public feed unavailable'))
+                      if data.get('error')=='Unknown public feed type': print('V4_REASON: old public deployment')
+                      elif data.get('error')=='Public feed unavailable': print('V4_REASON: publisher runtime or HUB permission error')
+                  except (ValueError,AttributeError): print('V4_CAPABILITY: NON_JSON_RESPONSE')
+          except urllib.error.HTTPError as e: print('V4_CAPABILITY: HTTP',e.code)
+          except Exception as e: print('V4_CAPABILITY: NETWORK',type(e).__name__)
+          PY
       - name: Export reviewed public Q&A from Google Sheets
         env:
           QA_PUBLIC_ENDPOINT: ${{ secrets.QA_PUBLIC_ENDPOINT }}
