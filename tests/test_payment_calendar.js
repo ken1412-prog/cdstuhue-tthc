@@ -63,9 +63,10 @@ async function verifyRealArchivedOctober(){
  };
  vm.createContext(loader);
  await vm.runInContext('(async()=>{'+source.slice(start,end)+'\nawait archiveTask;})()',loader,{timeout:3000});
- assert.deepEqual(historyState.paymentHistory.map(x=>x.period),['2026-10'],
-   'October must survive the LIVE history-index filter, not a mock selector');
- assert.equal(historyState.paymentHistory[0].closed,true);
+ const periods=historyState.paymentHistory.map(x=>x.period);
+ assert(periods.includes('2026-10'),
+  'October must survive the LIVE history-index filter when newer months are archived');
+ assert.equal(historyState.paymentHistory.find(x=>x.period==='2026-10').closed,true);
  assert.equal(renderCount,1,'Archived month must trigger a new finance render');
  const full=JSON.parse(fs.readFileSync('site/data/payment-history/2026-10.json','utf8'));
  assert.equal(full.period,'2026-10');
