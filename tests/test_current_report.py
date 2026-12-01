@@ -44,6 +44,8 @@ class CurrentReportTests(unittest.TestCase):
         for field in ("onTimeReported","lateReported","officialMembers","temporaryMembers","exemptMembers","rateDenominator","overHundredPercentRows"):
             self.assertIn(field,overview)
         self.assertNotIn("paidAmountVnd",overview)
+        self.assertNotIn("cds-report-source",overview)
+        self.assertNotIn("Excel",overview)
         self.assertTrue(menu["qa-all"])
         self.assertIn("const PUBLIC_SNAPSHOT_AND_QA_ONLY=true;",js)
         self.assertIn("if(PUBLIC_SNAPSHOT_AND_QA_ONLY)return currentReportOverview();",js)

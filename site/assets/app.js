@@ -833,7 +833,7 @@ function currentReportOverview(){
  const t=r.tthc,b=r.bank,p=r.payment,city=p.city,u=p.subunits;
  const rows=t.procedures.map(x=>'<tr><th scope="row">'+E(x.name)+'</th><td>'+fmt(x.inProgress)+'</td><td>'+fmt(x.rejected)+'</td><td>'+fmt(x.completed)+'</td><td>'+fmt(x.onTimeReported)+'</td><td>'+fmt(x.lateReported)+'</td></tr>').join('');
  return '<div class="cds-report" id="currentReport">'+
-  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · '+E(r.asOf.split('-').reverse().join('/'))+'</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>'+E(reportPeriodLabel(r))+' · Tổng hợp số liệu cấp thành phố từ 4 báo cáo Excel.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
+  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · '+E(r.asOf.split('-').reverse().join('/'))+'</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>'+E(reportPeriodLabel(r))+' · Tổng hợp số liệu cấp thành phố.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
   '<div class="cds-report-kpis">'+
    card('TTHC đang xử lý',fmt(t.inProgress),fmt(t.procedures.length)+' loại thủ tục trong báo cáo')+
    card('TTHC xử lý xong',fmt(t.completed),'Không tính hồ sơ đang xử lý')+
@@ -843,7 +843,7 @@ function currentReportOverview(){
   '<div class="cds-report-grid">'+
     '<section class="cds-report-panel cds-report-wide"><div class="cds-report-panel-head"><div><span>THỦ TỤC HÀNH CHÍNH</span><h3>Tình trạng xử lý hồ sơ</h3><p>'+E(t.period)+'</p></div><span class="cds-report-note">'+fmt(t.rejected)+' đã từ chối</span></div>'+
       '<div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th scope="col">Thủ tục</th><th scope="col">Đang xử lý</th><th scope="col">Đã từ chối</th><th scope="col">Đã xử lý xong</th><th scope="col">Đúng hạn theo nguồn</th><th scope="col">Trễ hạn</th></tr></thead><tbody>'+rows+'<tr class="cds-report-total"><th scope="row">Tổng cộng</th><td>'+fmt(t.inProgress)+'</td><td>'+fmt(t.rejected)+'</td><td>'+fmt(t.completed)+'</td><td>'+fmt(t.onTimeReported)+'</td><td>'+fmt(t.lateReported)+'</td></tr></tbody></table></div>'+
-      '<p class="cds-report-footnote">Theo file: '+fmt(t.onTimeReported)+' hồ sơ được xếp “xử lý đúng hạn”, '+fmt(t.lateReported)+' trễ hạn. Chỉ tiêu “đúng hạn” lấy theo báo cáo nguồn, không đồng nghĩa số hồ sơ đã hoàn thành đúng hạn.</p></section>'+
+      '<p class="cds-report-footnote">'+fmt(t.onTimeReported)+' hồ sơ được xếp “xử lý đúng hạn”, '+fmt(t.lateReported)+' trễ hạn. Chỉ tiêu đúng hạn bao gồm hồ sơ đang xử lý, không chỉ hồ sơ đã hoàn thành.</p></section>'+
     '<section class="cds-report-panel"><div class="cds-report-panel-head"><div><span>TÀI KHOẢN NGÂN HÀNG</span><h3>Trạng thái cấp cơ quan</h3></div></div>'+
        '<div class="cds-report-bank"><div class="cds-report-bank-track"><i style="width:'+Number(b.configuredPercent).toFixed(2)+'%"></i></div><div class="cds-report-bank-row"><span>Đã có tài khoản</span><b>'+fmt(b.configured)+'</b></div><div class="cds-report-bank-row"><span>Chưa có tài khoản</span><b>'+fmt(b.notConfigured)+'</b></div><div class="cds-report-bank-row cds-report-bank-total"><span>Tổng cơ quan</span><b>'+fmt(b.totalOrganizations)+'</b></div></div>'+
        ''+row('Tỷ lệ có tài khoản',pct(b.configuredPercent))+'<p class="cds-report-footnote">Đây là tình trạng của <b>cơ quan, tổ chức</b>, không phải tài khoản cá nhân. Không công khai số tài khoản ngân hàng.</p></section>'+
@@ -858,7 +858,6 @@ function currentReportOverview(){
     '<section class="cds-report-panel"><h3>Cơ cấu đảng viên và mẫu số báo cáo</h3>'+row('Sinh hoạt chính thức',fmt(city.officialMembers))+row('Sinh hoạt tạm thời',fmt(city.temporaryMembers))+row('Được miễn giảm',fmt(city.exemptMembers))+row('Mẫu số tính tỷ lệ',fmt(city.rateDenominator))+'<p class="cds-report-footnote">Tỷ lệ = hồ sơ đã nộp / (chính thức + tạm thời − miễn giảm).</p></section>'+
     '<section class="cds-report-panel"><h3>Đối chiếu cấp thành phố và 46 đơn vị</h3><div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th>Chỉ tiêu</th><th>Thành phố</th><th>Tổng 46 đơn vị</th></tr></thead><tbody><tr><th>Đảng viên</th><td>'+fmt(city.totalMembers)+'</td><td>'+fmt(u.totalMembers)+'</td></tr><tr><th>Hồ sơ đã nộp</th><td>'+fmt(city.paidCases)+'</td><td>'+fmt(u.paidCases)+'</td></tr></tbody></table></div><p class="cds-report-footnote">'+fmt(u.overHundredPercentRows)+' đơn vị có tỷ lệ theo nguồn vượt 100%. Giữ riêng hai cấp, không cộng chung.</p></section>'+
    '</div>'+
-   '<div class="cds-report-source"><b>Phạm vi công bố:</b> Chỉ số tổng hợp từ 4 tệp Excel mới; không có số tài khoản ngân hàng chi tiết. '+fmt(p.subunits.count)+' đơn vị cấp dưới chưa đối chiếu khớp hoàn toàn với tổng thành phố, nên không dùng số cộng của các đơn vị làm KPI. <span>'+E(r.note)+'</span></div>'+
    '<div class="cds-report-actions"><button class="btn" type="button" data-view="qa-all">Tra cứu hỏi – đáp kỹ thuật →</button></div>'+
   '</div>';
 }
