@@ -32,14 +32,18 @@ class CurrentReportTests(unittest.TestCase):
         js=(SITE/"assets/app.js").read_text(encoding="utf-8")
         menu=json.loads((SITE/"data/menu.json").read_text(encoding="utf-8"))["visible"]
         self.assertTrue(menu["overview"])
-        self.assertTrue(menu["finance"])
+        self.assertFalse(menu["finance"])
         for key in ("chinh-thuc","tam-thoi","nhan-xet","dang-phi"):
-            self.assertTrue(menu[key])
+            self.assertFalse(menu[key])
         self.assertFalse(menu["units"])
         self.assertIn("currentReportDetail(view)",js)
         self.assertIn("procedureReportSummary(id)",js)
-        self.assertIn("if(id==='tthc-stats')",js)
-        self.assertIn("if(id==='bank-stats')",js)
+        self.assertIn("if(id==='tthc-stats'||id==='bank-stats')return false;",js)
+        self.assertIn("const REPORT_VIEWS=new Set(['overview']);",js)
+        overview=js.split("function currentReportOverview(){",1)[1].split("function reportPeriodLabel",1)[0]
+        for field in ("onTimeReported","lateReported","officialMembers","temporaryMembers","exemptMembers","rateDenominator","overHundredPercentRows"):
+            self.assertIn(field,overview)
+        self.assertNotIn("paidAmountVnd",overview)
         self.assertTrue(menu["qa-all"])
         self.assertIn("const PUBLIC_SNAPSHOT_AND_QA_ONLY=true;",js)
         self.assertIn("if(PUBLIC_SNAPSHOT_AND_QA_ONLY)return currentReportOverview();",js)

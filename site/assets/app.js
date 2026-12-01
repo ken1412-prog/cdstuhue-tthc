@@ -38,8 +38,8 @@ const demoProgress=[
 {unit:'Đơn vị minh họa B',procedure:'dang-phi',progress:79,received:125,completed:99,updated:'2026-10-23',public:true,demo:true},
 {unit:'Đơn vị minh họa C',procedure:'dang-phi',progress:54,received:88,completed:47,updated:'2026-10-23',public:true,demo:true}
 ];
-const MENU_DEFAULTS={'overview':true,'finance':true,'units':false,
- 'chinh-thuc':true,'tam-thoi':true,'nhan-xet':true,'dang-phi':true,
+const MENU_DEFAULTS={'overview':true,'finance':false,'units':false,
+ 'chinh-thuc':false,'tam-thoi':false,'nhan-xet':false,'dang-phi':false,
  'qa-all':true,'qa-tthc':true,'qa-stdv':true,'qa-csdl':true,
  'resources':false,'reports':false,'guide':false,'assistant':true};
 const state={menu:{...MENU_DEFAULTS},menuReady:true,pendingView:null,qa:[],qaLoading:true,qaLoadError:false,progress:[],finance:null,stats:null,report:null,statsCheck:'checking',paymentArchive:null,paymentHistory:[],paymentQuery:'',paymentStatus:'all',paymentSort:'rank',view:'overview',filter:'',query:'',unitQuery:'',sort:'default',page:0,generatedAt:'',demo:false,local:false,loadError:null};
@@ -47,10 +47,9 @@ const NAV_FALLBACK=['overview','qa-all','qa-tthc','qa-stdv','qa-csdl',
   'resources','reports','guide','units','chinh-thuc','tam-thoi','nhan-xet','dang-phi'];
 // Approved aggregate report and existing procedure guides; never reopen legacy ranking/progress.
 const PUBLIC_SNAPSHOT_AND_QA_ONLY=true;
-const REPORT_VIEWS=new Set(['overview','finance','tthc-stats','bank-stats',...Object.keys(PROCEDURES)]);
+const REPORT_VIEWS=new Set(['overview']);
 function viewAllowed(id){
- if(id==='tthc-stats')return state.menu.overview===true;
- if(id==='bank-stats')return state.menu.finance===true;
+ if(id==='tthc-stats'||id==='bank-stats')return false;
  return id==='closed'||(id!=='assistant'&&
  (!PUBLIC_SNAPSHOT_AND_QA_ONLY||REPORT_VIEWS.has(id)||id.startsWith('qa-'))&&
  Object.prototype.hasOwnProperty.call(MENU_DEFAULTS,id)&&
@@ -827,12 +826,14 @@ function financeView(){return paymentMonthControls()+statsDashboard()}
 function currentReportOverview(){
  const r=state.report;
  if(!r)return '<section class="panel cds-report-loading"><h2>Đang tải báo cáo mới</h2><p>Trong lúc số liệu chưa sẵn sàng, bạn vẫn có thể tra cứu các câu hỏi đã duyệt.</p><button class="btn" data-view="qa-all">Mở kho hỏi – đáp →</button></section>';
- const fmt=n=>pretty.format(Number(n)||0);
+ const fmt=n=>Number.isFinite(n)?pretty.format(n):'—';
+ const pct=n=>Number.isFinite(n)?n.toFixed(2).replace('.',',')+'%':'—';
+ const row=(label,value)=>'<div class="cds-report-bank-row"><span>'+E(label)+'</span><b>'+E(value)+'</b></div>';
  const card=(label,value,note)=>'<article class="cds-report-card"><small>'+E(label)+'</small><strong>'+E(value)+'</strong><span>'+E(note)+'</span></article>';
- const t=r.tthc,b=r.bank,p=r.payment,city=p.city;
- const rows=t.procedures.map(x=>'<tr><th scope="row">'+E(x.name)+'</th><td>'+fmt(x.inProgress)+'</td><td>'+fmt(x.rejected)+'</td><td>'+fmt(x.completed)+'</td></tr>').join('');
+ const t=r.tthc,b=r.bank,p=r.payment,city=p.city,u=p.subunits;
+ const rows=t.procedures.map(x=>'<tr><th scope="row">'+E(x.name)+'</th><td>'+fmt(x.inProgress)+'</td><td>'+fmt(x.rejected)+'</td><td>'+fmt(x.completed)+'</td><td>'+fmt(x.onTimeReported)+'</td><td>'+fmt(x.lateReported)+'</td></tr>').join('');
  return '<div class="cds-report" id="currentReport">'+
-  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · '+E(r.asOf.split('-').reverse().join('/'))+'</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>Số liệu cấp thành phố và tình trạng TTHC từ 4 báo cáo Excel mới; không dùng chỉ tiêu tài khoản cá nhân chưa khai báo.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
+  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · '+E(r.asOf.split('-').reverse().join('/'))+'</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>'+E(reportPeriodLabel(r))+' · Tổng hợp số liệu cấp thành phố từ 4 báo cáo Excel.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
   '<div class="cds-report-kpis">'+
    card('TTHC đang xử lý',fmt(t.inProgress),fmt(t.procedures.length)+' loại thủ tục trong báo cáo')+
    card('TTHC xử lý xong',fmt(t.completed),'Không tính hồ sơ đang xử lý')+
@@ -841,21 +842,24 @@ function currentReportOverview(){
   '</div>'+
   '<div class="cds-report-grid">'+
     '<section class="cds-report-panel cds-report-wide"><div class="cds-report-panel-head"><div><span>THỦ TỤC HÀNH CHÍNH</span><h3>Tình trạng xử lý hồ sơ</h3><p>'+E(t.period)+'</p></div><span class="cds-report-note">'+fmt(t.rejected)+' đã từ chối</span></div>'+
-      '<div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th scope="col">Thủ tục</th><th scope="col">Đang xử lý</th><th scope="col">Đã từ chối</th><th scope="col">Đã xử lý xong</th></tr></thead><tbody>'+rows+'<tr class="cds-report-total"><th scope="row">Tổng cộng</th><td>'+fmt(t.inProgress)+'</td><td>'+fmt(t.rejected)+'</td><td>'+fmt(t.completed)+'</td></tr></tbody></table></div>'+
+      '<div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th scope="col">Thủ tục</th><th scope="col">Đang xử lý</th><th scope="col">Đã từ chối</th><th scope="col">Đã xử lý xong</th><th scope="col">Đúng hạn theo nguồn</th><th scope="col">Trễ hạn</th></tr></thead><tbody>'+rows+'<tr class="cds-report-total"><th scope="row">Tổng cộng</th><td>'+fmt(t.inProgress)+'</td><td>'+fmt(t.rejected)+'</td><td>'+fmt(t.completed)+'</td><td>'+fmt(t.onTimeReported)+'</td><td>'+fmt(t.lateReported)+'</td></tr></tbody></table></div>'+
       '<p class="cds-report-footnote">Theo file: '+fmt(t.onTimeReported)+' hồ sơ được xếp “xử lý đúng hạn”, '+fmt(t.lateReported)+' trễ hạn. Chỉ tiêu “đúng hạn” lấy theo báo cáo nguồn, không đồng nghĩa số hồ sơ đã hoàn thành đúng hạn.</p></section>'+
     '<section class="cds-report-panel"><div class="cds-report-panel-head"><div><span>TÀI KHOẢN NGÂN HÀNG</span><h3>Trạng thái cấp cơ quan</h3></div></div>'+
        '<div class="cds-report-bank"><div class="cds-report-bank-track"><i style="width:'+Number(b.configuredPercent).toFixed(2)+'%"></i></div><div class="cds-report-bank-row"><span>Đã có tài khoản</span><b>'+fmt(b.configured)+'</b></div><div class="cds-report-bank-row"><span>Chưa có tài khoản</span><b>'+fmt(b.notConfigured)+'</b></div><div class="cds-report-bank-row cds-report-bank-total"><span>Tổng cơ quan</span><b>'+fmt(b.totalOrganizations)+'</b></div></div>'+
-       '<p class="cds-report-footnote">Đây là tình trạng của <b>cơ quan, tổ chức</b>, không phải tài khoản cá nhân. Không công khai số tài khoản ngân hàng.</p></section>'+
+       ''+row('Tỷ lệ có tài khoản',pct(b.configuredPercent))+'<p class="cds-report-footnote">Đây là tình trạng của <b>cơ quan, tổ chức</b>, không phải tài khoản cá nhân. Không công khai số tài khoản ngân hàng.</p></section>'+
     '<section class="cds-report-panel"><div class="cds-report-panel-head"><div><span>ĐẢNG PHÍ</span><h3>Thu nộp cấp thành phố</h3><p>'+E(p.periodLabel)+'</p></div></div>'+
 
+       row('Tổng số đảng viên',fmt(city.totalMembers))+row('Tỷ lệ nộp theo báo cáo',pct(city.reportedRatePercent))+
        '<div class="cds-report-bank-row"><span>Đã nộp</span><b>'+fmt(city.paidCases)+'</b></div>'+
        '<div class="cds-report-bank-row"><span>Chờ nộp</span><b>'+fmt(city.awaitingPayment)+'</b></div>'+
        '<div class="cds-report-bank-row"><span>Chờ điều chỉnh</span><b>'+fmt(city.awaitingCorrection)+'</b></div>'+
        '<div class="cds-report-bank-row"><span>Chưa phát sinh hồ sơ</span><b>'+fmt(city.noRecord)+'</b></div>'+
        '<p class="cds-report-footnote">Tỷ lệ '+city.reportedRatePercent.toFixed(2).replace('.',',')+'% lấy theo công thức trong báo cáo. Không cộng các trạng thái này như những nhóm loại trừ nhau.</p></section>'+
+    '<section class="cds-report-panel"><h3>Cơ cấu đảng viên và mẫu số báo cáo</h3>'+row('Sinh hoạt chính thức',fmt(city.officialMembers))+row('Sinh hoạt tạm thời',fmt(city.temporaryMembers))+row('Được miễn giảm',fmt(city.exemptMembers))+row('Mẫu số tính tỷ lệ',fmt(city.rateDenominator))+'<p class="cds-report-footnote">Tỷ lệ = hồ sơ đã nộp / (chính thức + tạm thời − miễn giảm).</p></section>'+
+    '<section class="cds-report-panel"><h3>Đối chiếu cấp thành phố và 46 đơn vị</h3><div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th>Chỉ tiêu</th><th>Thành phố</th><th>Tổng 46 đơn vị</th></tr></thead><tbody><tr><th>Đảng viên</th><td>'+fmt(city.totalMembers)+'</td><td>'+fmt(u.totalMembers)+'</td></tr><tr><th>Hồ sơ đã nộp</th><td>'+fmt(city.paidCases)+'</td><td>'+fmt(u.paidCases)+'</td></tr></tbody></table></div><p class="cds-report-footnote">'+fmt(u.overHundredPercentRows)+' đơn vị có tỷ lệ theo nguồn vượt 100%. Giữ riêng hai cấp, không cộng chung.</p></section>'+
    '</div>'+
    '<div class="cds-report-source"><b>Phạm vi công bố:</b> Chỉ số tổng hợp từ 4 tệp Excel mới; không có số tài khoản ngân hàng chi tiết. '+fmt(p.subunits.count)+' đơn vị cấp dưới chưa đối chiếu khớp hoàn toàn với tổng thành phố, nên không dùng số cộng của các đơn vị làm KPI. <span>'+E(r.note)+'</span></div>'+
-   '<div class="cds-report-actions"><button class="btn" type="button" data-view="tthc-stats">Thống kê TTHC →</button> <button class="btn" type="button" data-view="bank-stats">Ngân hàng cơ quan →</button> <button class="btn" type="button" data-view="finance">Thống kê đảng phí →</button> <button class="btn" type="button" data-view="qa-all">Tra cứu hỏi – đáp kỹ thuật →</button></div>'+
+   '<div class="cds-report-actions"><button class="btn" type="button" data-view="qa-all">Tra cứu hỏi – đáp kỹ thuật →</button></div>'+
   '</div>';
 }
 function reportPeriodLabel(r){return r.reportingPeriod?'Kỳ '+r.reportingPeriod.split('-').reverse().join('/'):r.payment.periodLabel;}
