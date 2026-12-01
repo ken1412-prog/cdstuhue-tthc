@@ -59,7 +59,7 @@ class PublicSurfaceTests(unittest.TestCase):
         self.assertIn("menuReady:true",app)
         self.assertIn("const qaTask=read('data/approved.json')",app)
         self.assertIn("const menuTask=read('data/menu.json')",app)
-        self.assertIn("await Promise.all([menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask])",app)
+        self.assertIn("await Promise.all([reportTask,menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask])",app)
         self.assertIn("if(state.qaLoading&&!state.demo)",app)
         self.assertIn("controller.abort()",app)
         self.assertIn("startLiveStats();",app)
