@@ -62,7 +62,6 @@
       "awaitingPayment": 1405,
       "paidCases": 51520,
       "noRecord": 1820,
-      "paidAmountVnd": 3945194000,
       "reportedRatePercent": 94.24,
       "rateDenominator": 54671
     },
@@ -70,7 +69,6 @@
       "count": 46,
       "totalMembers": 56323,
       "paidCases": 51517,
-      "paidAmountVnd": 3944939000,
       "overHundredPercentRows": 5
     },
     "caution": "Số liệu 46 đơn vị chưa khớp hoàn toàn với dòng tổng cấp thành phố; KPI sử dụng dòng tổng thành phố, không cộng hai cấp và chưa công khai bảng xếp hạng đơn vị."

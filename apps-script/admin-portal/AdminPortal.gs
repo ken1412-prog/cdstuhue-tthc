@@ -1279,16 +1279,16 @@ function cdsReportV4Public_(raw){
  b.configuredPercent=100*b.configured/b.totalOrganizations;
  b.scope='Cơ quan/tổ chức (không phải tài khoản cá nhân)';
  b.caution='Không công khai số tài khoản hoặc dữ liệu cá nhân.';
- const c=fields(raw.payment.city,['totalMembers','officialMembers','temporaryMembers','exemptMembers','awaitingCorrection','awaitingPayment','paidCases','noRecord','paidAmountVnd']);
+ const c=fields(raw.payment.city,['totalMembers','officialMembers','temporaryMembers','exemptMembers','awaitingCorrection','awaitingPayment','paidCases','noRecord']);
  c.rateDenominator=c.officialMembers+c.temporaryMembers-c.exemptMembers;
  if(c.rateDenominator<=0||c.officialMembers>c.totalMembers||c.noRecord>c.totalMembers||c.paidCases>c.totalMembers+c.temporaryMembers)throw Error('V4 payment counts invalid');
  c.reportedRatePercent=100*c.paidCases/c.rateDenominator;
- const u=fields(raw.payment.subunits,['count','totalMembers','paidCases','paidAmountVnd','overHundredPercentRows']);
- if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers||c.paidAmountVnd<u.paidAmountVnd)throw Error('V4 city/unit mismatch');
+ const u=fields(raw.payment.subunits,['count','totalMembers','paidCases','overHundredPercentRows']);
+ if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers)throw Error('V4 city/unit mismatch');
  return {schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',asOf,reportingPeriod:period,
   note:'Báo cáo tổng hợp đã được chủ sở hữu xác nhận chuyển nguồn. Giữ riêng số liệu thành phố và 46 đơn vị.',
   tthc:t,bank:b,payment:{sourceDate:asOf,periodLabel:'Kỳ '+period+' · Xuất '+asOf.split('-').reverse().join('/'),city:c,subunits:u,
-   caution:'Chỉ có tổng tiền đã nộp; không suy ra tổng tiền phải nộp. Không công khai xếp hạng đơn vị.'}};
+   caution:'Chỉ công khai số hồ sơ và tỷ lệ. Không công khai số tiền hoặc xếp hạng đơn vị.'}};
 }
 
 
@@ -1311,6 +1311,7 @@ function cdsAdminV4Promote_(hub,props,stage,registry,active,byKey,snapshots,summ
  const s=summaries,city=s.THU_NOP_CITY,u=s.THU_NOP,t=s.TTHC,b=s.NGAN_HANG;
  if(city.schema!=='PAYMENT_STATUS_V4'||u.schema!=='PAYMENT_STATUS_V4'||city.requiredKnown!==false||u.requiredKnown!==false)
   throw Error('Bộ TTHC yêu cầu đúng hai mẫu thu nộp V4');
+ if(!Number.isSafeInteger(city.paidAmount)||!Number.isSafeInteger(u.paidAmount)||city.paidAmount<u.paidAmount)throw Error('V4: tiền đã nộp cấp thành phố và đơn vị không hợp lệ');
  if(!cdsAdminV4PublisherReady_())throw Error('Publisher V4 chưa được triển khai hoặc không cùng STATS HUB; chưa chuyển nguồn');
  const report=cdsReportV4Public_({schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',
   asOf:cdsAdminValidateReportDate_(snapshots.THU_NOP),reportingPeriod:period,
@@ -1318,8 +1319,8 @@ function cdsAdminV4Promote_(hub,props,stage,registry,active,byKey,snapshots,summ
    procedures:t.procedures.map(r=>({code:r.code,inProgress:r.progress,rejected:r.rejected,completed:r.completed,onTimeReported:r.onTime,lateReported:r.late}))},
   bank:{totalOrganizations:b.rows,configured:b.registered,notConfigured:b.notRegistered},
   payment:{city:{totalMembers:city.members,officialMembers:city.official,temporaryMembers:city.temporary,exemptMembers:city.exempt,
-   awaitingCorrection:city.adjustment,awaitingPayment:city.awaitingPayment,paidCases:city.paidCases,noRecord:city.noRecord,paidAmountVnd:city.paidAmount},
-   subunits:{count:u.rows,totalMembers:u.members,paidCases:u.paidCases,paidAmountVnd:u.paidAmount,overHundredPercentRows:u.overHundredCount}}});
+   awaitingCorrection:city.adjustment,awaitingPayment:city.awaitingPayment,paidCases:city.paidCases,noRecord:city.noRecord},
+   subunits:{count:u.rows,totalMembers:u.members,paidCases:u.paidCases,overHundredPercentRows:u.overHundredCount}}});
  const tabName='BAO_CAO_V4_DUYET';
  let reportTab=hub.getSheetByName(tabName);
  const existed=!!reportTab;

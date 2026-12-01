@@ -1003,16 +1003,16 @@ function cdsReportV4Public_(raw){
  b.configuredPercent=100*b.configured/b.totalOrganizations;
  b.scope='Cơ quan/tổ chức (không phải tài khoản cá nhân)';
  b.caution='Không công khai số tài khoản hoặc dữ liệu cá nhân.';
- const c=fields(raw.payment.city,['totalMembers','officialMembers','temporaryMembers','exemptMembers','awaitingCorrection','awaitingPayment','paidCases','noRecord','paidAmountVnd']);
+ const c=fields(raw.payment.city,['totalMembers','officialMembers','temporaryMembers','exemptMembers','awaitingCorrection','awaitingPayment','paidCases','noRecord']);
  c.rateDenominator=c.officialMembers+c.temporaryMembers-c.exemptMembers;
  if(c.rateDenominator<=0||c.officialMembers>c.totalMembers||c.noRecord>c.totalMembers||c.paidCases>c.totalMembers+c.temporaryMembers)throw Error('V4 payment counts invalid');
  c.reportedRatePercent=100*c.paidCases/c.rateDenominator;
- const u=fields(raw.payment.subunits,['count','totalMembers','paidCases','paidAmountVnd','overHundredPercentRows']);
- if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers||c.paidAmountVnd<u.paidAmountVnd)throw Error('V4 city/unit mismatch');
+ const u=fields(raw.payment.subunits,['count','totalMembers','paidCases','overHundredPercentRows']);
+ if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers)throw Error('V4 city/unit mismatch');
  return {schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',asOf,reportingPeriod:period,
   note:'Báo cáo tổng hợp đã được chủ sở hữu xác nhận chuyển nguồn. Giữ riêng số liệu thành phố và 46 đơn vị.',
   tthc:t,bank:b,payment:{sourceDate:asOf,periodLabel:'Kỳ '+period+' · Xuất '+asOf.split('-').reverse().join('/'),city:c,subunits:u,
-   caution:'Chỉ có tổng tiền đã nộp; không suy ra tổng tiền phải nộp. Không công khai xếp hạng đơn vị.'}};
+   caution:'Chỉ công khai số hồ sơ và tỷ lệ. Không công khai số tiền hoặc xếp hạng đơn vị.'}};
 }
 
 

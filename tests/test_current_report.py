@@ -22,6 +22,8 @@ class CurrentReportTests(unittest.TestCase):
         pay=doc["payment"]
         self.assertEqual(pay["subunits"]["count"],46)
         city=pay["city"]
+        self.assertNotIn("paidAmountVnd",city)
+        self.assertNotIn("paidAmountVnd",pay["subunits"])
         self.assertEqual(city["rateDenominator"],city["officialMembers"]+city["temporaryMembers"]-city["exemptMembers"])
         self.assertAlmostEqual(city["reportedRatePercent"],100*city["paidCases"]/city["rateDenominator"],places=2)
         self.assertNotEqual(city["totalMembers"],pay["subunits"]["totalMembers"])
