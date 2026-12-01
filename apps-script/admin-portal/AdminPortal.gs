@@ -584,6 +584,14 @@ function cdsAdminPromoteStaged(token,confirmation,acceptMissingDrift){
 const CDSTUHUE_EXCEL_ALIASES_={
   payment:{
     name:['ten don vi','ten dang bo','ten to chuc'],
+    official:['so luong dv sinh hoat chinh thuc'],
+    temporary:['so luong dv sinh hoat tam thoi'],
+    transferred:['so luong dv da chuyen sinh hoat dang tam thoi'],
+    exempt:['so luong duoc mien giam dp'],
+    adjustment:['cho dieu chinh'],
+    awaitingPayment:['cho nop dang phi'],
+    paidCases:['da nop dang phi'],
+    noRecord:['chua phat sinh ho so'],
     members:['tong sl dang vien','tong so dang vien','tong dang vien','tong so luong dang vien','so luong dang vien'],
     pending:['chua duyet','ho so chua duyet','khai bao chua duyet'],
     approvedNotPaid:['da duyet chua nop','da duyet chua thu','ho so da duyet chua nop'],
@@ -652,7 +660,9 @@ function cdstuhueExcelHeaders_(sh,type) {
   return {cols:found,duplicates,headerRows:isPaySecond?2:1};
 }
 function cdstuhueExcelRequired_(type,found) {
-  const needed=type==='payment'?
+  const needed=type==='paymentV4'?['name','members','official','temporary',
+    'transferred','exempt','adjustment','awaitingPayment','paidCases','noRecord','paid']:
+    type==='payment'?
     ['name','members','pending','approvedNotPaid','approvedPaid','noFile','due','paid']:
     type==='paymentCity'?['name','members','noFile','due','paid']:
     type==='missing'?['unit','parent']:
@@ -699,12 +709,15 @@ function cdstuhueExcelValidate_(type,sh) {
   const family=type==='THU_NOP'||type==='THU_NOP_CITY'?'payment':
     type==='CHUA_KHAI'?'missing':'banking';
   const desc=cdstuhueExcelDescribe_(sh,family),n=desc.rows;
-  cdstuhueExcelRequired_(type==='THU_NOP_CITY'?'paymentCity':family,desc.cols);
+  const newPayment=family==='payment'&&cdstuhueExcelIsPaymentV4_(desc);
+  cdstuhueExcelRequired_(newPayment?'paymentV4':
+    type==='THU_NOP_CITY'?'paymentCity':family,desc.cols);
   // The verified missing-filing export can exceed 56K organizational rows.
   // Keep a firm 100K ceiling only for CHUA_KHAI; other sources retain 25K.
   const maxRows=type==='CHUA_KHAI'?100000:25000;
   if(n<1||n>maxRows)throw Error(type+': số dòng vượt giới hạn ('+n+'; tối đa '+maxRows+')');
   if(family==='payment'){
+    if(newPayment)return cdstuhuePaymentV4Validate_(type,sh,desc);
     if(n!==(type==='THU_NOP'?46:1))
       throw Error(type+': phải đúng '+(type==='THU_NOP'?46:1)+' dòng báo cáo');
     const fields=['name','members','pending','approvedNotPaid','approvedPaid','noFile','due','paid'];
@@ -782,6 +795,9 @@ function cdstuhueExcelValidate_(type,sh) {
  */
 function cdstuhueNormalizeStagedSheet_(type,sh) {
   if(type==='TTHC')return cdstuhueNormalizeTthcStagedSheet_(sh);
+  if((type==='THU_NOP'||type==='THU_NOP_CITY')&&
+     cdstuhueExcelIsPaymentV4_(cdstuhueExcelDescribe_(sh,'payment')))
+    return cdstuhueNormalizePaymentV4_(type,sh);
   const family=type==='THU_NOP'||type==='THU_NOP_CITY'?'payment':
     type==='CHUA_KHAI'?'missing':'banking';
   const desc=cdstuhueExcelDescribe_(sh,family);
@@ -906,6 +922,11 @@ function cdstuhuePreflightExcel4_() {
       const diff=city.received-detailed.received;
       report.warnings=diff?['CẢNH BÁO: tiền đã nộp cấp thành phố chênh '+
         diff+' đồng so với 46 đơn vị. Giữ riêng hai nguồn; không tự cộng hay làm tròn.']:[];
+      if(city.paidCases!==detailed.paidCases)report.warnings.push(
+        'CẢNH BÁO: số hồ sơ đã nộp cấp thành phố chênh '+
+        (city.paidCases-detailed.paidCases)+' so với 46 đơn vị.');
+      if(detailed.overHundredCount>0)report.warnings.push(
+        detailed.overHundredCount+' đơn vị có tỷ lệ hồ sơ nộp vượt 100%; giữ theo nguồn để đối chiếu.');
       report.sourceSchema='TTHC_V4';
     }else{
       const warning=cdstuhueMissingCountReconcile_(city.notFiled,report.sources.CHUA_KHAI.rows);
@@ -928,7 +949,7 @@ function cdstuhuePreflightExcel4_() {
  * This function can be run manually; see cdstuhueInstallIntakeWatch().
  */
 function cdstuhueBatchSignature_(files) {
-  const text=files.map(f=>[f.getId(),f.getSize(),f.getLastUpdated().getTime(),'SCHEMA_HEADER_V3'].join(':'))
+  const text=files.map(f=>[f.getId(),f.getSize(),f.getLastUpdated().getTime(),'SCHEMA_HEADER_V4'].join(':'))
     .sort().join('|');
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,text)
     .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
@@ -1000,6 +1021,11 @@ function cdstuhueStageExcel4_() {
       const diff=city.received-unit.received;
       output.warnings=diff?['CẢNH BÁO: tổng thành phố chênh '+
         diff+' đồng so với 46 đơn vị; cần rà soát khi duyệt.']:[];
+      if(city.paidCases!==unit.paidCases)output.warnings.push(
+        'CẢNH BÁO: số hồ sơ đã nộp cấp thành phố chênh '+
+        (city.paidCases-unit.paidCases)+' so với 46 đơn vị.');
+      if(unit.overHundredCount>0)output.warnings.push(
+        unit.overHundredCount+' đơn vị có tỷ lệ trên 100%; cần đối chiếu nhưng không sửa số gốc.');
       output.sourceSchema='TTHC_V4';
     }else{
       const warning=cdstuhueMissingCountReconcile_(city.notFiled,output.sources.CHUA_KHAI.summary.rows);
@@ -1110,5 +1136,78 @@ function cdstuhueNormalizeTthcStagedSheet_(sh){
   values.onTimeReported,'',values.lateReported,''];
  sheet.getRange(1,1,lines.length+2,10).setValues([heads,...lines,total]);
  sheet.setFrozenRows(1);
+ return tab;
+}
+
+
+/* PAYMENT_STATUS_V4 (11–12/2026): the report has number-of-cases and PAID
+ * amount, but no amount DUE. Never set due=paid or mislabel the new statuses. */
+function cdstuhueExcelIsPaymentV4_(desc){
+ const c=desc.cols;
+ return !!(c.official||c.awaitingPayment||c.paidCases||c.noRecord);
+}
+function cdstuhuePaymentV4Validate_(type,sh,desc){
+ const n=desc.rows,expected=type==='THU_NOP'?46:1;
+ if(n!==expected)throw Error(type+': cần đúng '+expected+' dòng tổng hợp');
+ cdstuhueExcelRequired_('paymentV4',desc.cols);
+ const fields=['name','members','official','temporary','transferred','exempt',
+  'adjustment','awaitingPayment','paidCases','noRecord','paid'];
+ const data=Object.fromEntries(fields.map(k=>[k,cdstuhueExcelRead_(sh,desc,k)]));
+ const sums={members:0,official:0,temporary:0,transferred:0,exempt:0,
+  adjustment:0,awaitingPayment:0,paidCases:0,noRecord:0,paid:0};
+ const seen=new Set();let overHundredCount=0;
+ for(let i=0;i<n;i++){
+  const name=cdstuhueExcelNormalize_(data.name[i]);
+  if(!name||seen.has(name))throw Error(type+': thiếu/trùng tên đơn vị dòng '+(desc.first+i));
+  seen.add(name);const vals={};
+  for(const key of Object.keys(sums)){
+   vals[key]=cdstuhueExcelInt_(data[key][i],type+' / '+key+' dòng '+(desc.first+i));
+   sums[key]+=vals[key];
+  }
+  if(vals.official>vals.members||vals.exempt>vals.official+vals.temporary||
+     vals.noRecord>vals.members||vals.paidCases>vals.members+vals.temporary)
+   throw Error(type+': số lượng hồ sơ/đảng viên không hợp lệ dòng '+(desc.first+i));
+  const eligible=vals.official+vals.temporary-vals.exempt;
+  if(eligible>0&&vals.paidCases>eligible)overHundredCount++;
+ }
+ if(type==='THU_NOP_CITY'&&cdstuhueExcelNormalize_(data.name[0])!=='dang bo thanh pho hue')
+   throw Error('Thiếu dòng Đảng bộ Thành phố Huế');
+ if(sums.paid<=0)throw Error(type+': tổng tiền đã nộp phải lớn hơn 0');
+ return {schema:'PAYMENT_STATUS_V4',rows:n,members:sums.members,
+  official:sums.official,temporary:sums.temporary,transferred:sums.transferred,
+  exempt:sums.exempt,adjustment:sums.adjustment,awaitingPayment:sums.awaitingPayment,
+  paidCases:sums.paidCases,noRecord:sums.noRecord,paidAmount:sums.paid,
+  received:sums.paid,required:0,requiredKnown:false,
+  notFiled:0,notFiledApplicable:true,overHundredCount,optionalColumnsAllowed:true};
+}
+function cdstuhueNormalizePaymentV4_(type,sh){
+ const desc=cdstuhueExcelDescribe_(sh,'payment'),
+   confirmed=cdstuhuePaymentV4Validate_(type,sh,desc),
+   book=sh.getParent(),tab='CDSTUHUE_CHUAN';
+ if(book.getSheetByName(tab))throw Error('Tên tab chuẩn hóa đã tồn tại');
+ const sheet=book.insertSheet(tab),n=confirmed.rows;
+ const heads=[
+  ['STT','Tên đơn vị','Đảng viên','','','','','Hồ sơ đảng phí','','','','Số tiền','Tỷ lệ (8/(2+3-5))'],
+  ['','','Tổng sl đảng viên (1)','Số lượng ĐV sinh hoạt chính thức (2)',
+   'Số lượng ĐV sinh hoạt tạm thời (3)',
+   'Số lượng ĐV đã chuyển sinh hoạt đảng tạm thời (4)',
+   'Số lượng được miễn giảm ĐP (5)','Chờ điều chỉnh (6)',
+   'Chờ nộp đảng phí (7)','Đã nộp đảng phí (8)',
+   'Chưa phát sinh hồ sơ (9)','Tổng tiền đã nộp','']];
+ const fields=['name','members','official','temporary','transferred','exempt',
+  'adjustment','awaitingPayment','paidCases','noRecord','paid'];
+ const data=Object.fromEntries(fields.map(k=>[k,cdstuhueExcelRead_(sh,desc,k)]));
+ const rows=Array.from({length:n},(_,i)=>{
+  const row=Array(13).fill('');row[0]=i+1;
+  fields.forEach((field,index)=>{row[index+1]=data[field][i];});
+  const eligible=Number(row[3])+Number(row[4])-Number(row[6]);
+  row[12]=eligible>0?Number(row[9])/eligible:'';
+  return row;
+ });
+ if(sheet.getMaxRows()<n+2)
+   sheet.insertRowsAfter(sheet.getMaxRows(),n+2-sheet.getMaxRows());
+ sheet.getRange(1,1,2,13).setValues(heads);
+ sheet.getRange(3,1,n,13).setValues(rows);
+ sheet.setFrozenRows(2);
  return tab;
 }
