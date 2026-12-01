@@ -69,9 +69,287 @@
       "count": 46,
       "totalMembers": 56323,
       "paidCases": 51517,
-      "overHundredPercentRows": 5
+      "overHundredPercentRows": 5,
+      "records": [
+        {
+          "name": "Đảng bộ Các cơ quan Đảng thành phố Huế",
+          "totalMembers": 576,
+          "paidCases": 558,
+          "reportedRatePercent": 97.04
+        },
+        {
+          "name": "Đảng bộ Hội đồng nhân dân thành phố Huế",
+          "totalMembers": 35,
+          "paidCases": 32,
+          "reportedRatePercent": 91.43
+        },
+        {
+          "name": "Đảng bộ Mặt trận Tổ quốc, các đoàn thể thành phố Huế",
+          "totalMembers": 184,
+          "paidCases": 169,
+          "reportedRatePercent": 91.85
+        },
+        {
+          "name": "Đảng bộ bệnh viện TW Huế",
+          "totalMembers": 1108,
+          "paidCases": 1092,
+          "reportedRatePercent": 98.64
+        },
+        {
+          "name": "Đảng bộ phường An Cựu",
+          "totalMembers": 2008,
+          "paidCases": 1869,
+          "reportedRatePercent": 99.57
+        },
+        {
+          "name": "Đảng bộ phường Dương Nỗ",
+          "totalMembers": 544,
+          "paidCases": 541,
+          "reportedRatePercent": 99.63
+        },
+        {
+          "name": "Đảng bộ phường Hóa Châu",
+          "totalMembers": 739,
+          "paidCases": 645,
+          "reportedRatePercent": 88.97
+        },
+        {
+          "name": "Đảng bộ phường Hương An",
+          "totalMembers": 946,
+          "paidCases": 815,
+          "reportedRatePercent": 92.3
+        },
+        {
+          "name": "Đảng bộ phường Hương Thuỷ",
+          "totalMembers": 1016,
+          "paidCases": 995,
+          "reportedRatePercent": 99.3
+        },
+        {
+          "name": "Đảng bộ phường Hương Trà",
+          "totalMembers": 1100,
+          "paidCases": 1004,
+          "reportedRatePercent": 99.9
+        },
+        {
+          "name": "Đảng bộ phường Kim Long",
+          "totalMembers": 1136,
+          "paidCases": 1079,
+          "reportedRatePercent": 100.47
+        },
+        {
+          "name": "Đảng bộ phường Kim Trà",
+          "totalMembers": 842,
+          "paidCases": 800,
+          "reportedRatePercent": 99.01
+        },
+        {
+          "name": "Đảng bộ phường Mỹ Thượng",
+          "totalMembers": 1090,
+          "paidCases": 1037,
+          "reportedRatePercent": 99.33
+        },
+        {
+          "name": "Đảng bộ phường Phong Dinh",
+          "totalMembers": 823,
+          "paidCases": 756,
+          "reportedRatePercent": 95.58
+        },
+        {
+          "name": "Đảng bộ phường Phong Phú",
+          "totalMembers": 516,
+          "paidCases": 502,
+          "reportedRatePercent": 99.41
+        },
+        {
+          "name": "Đảng bộ phường Phong Quảng",
+          "totalMembers": 569,
+          "paidCases": 558,
+          "reportedRatePercent": 100.18
+        },
+        {
+          "name": "Đảng bộ phường Phong Thái",
+          "totalMembers": 1010,
+          "paidCases": 938,
+          "reportedRatePercent": 100
+        },
+        {
+          "name": "Đảng bộ phường Phong Điền",
+          "totalMembers": 1203,
+          "paidCases": 1162,
+          "reportedRatePercent": 100.09
+        },
+        {
+          "name": "Đảng bộ phường Phú Bài",
+          "totalMembers": 1729,
+          "paidCases": 1577,
+          "reportedRatePercent": 97.89
+        },
+        {
+          "name": "Đảng bộ phường Phú Xuân",
+          "totalMembers": 3766,
+          "paidCases": 3292,
+          "reportedRatePercent": 97.74
+        },
+        {
+          "name": "Đảng bộ phường Thanh Thủy",
+          "totalMembers": 1696,
+          "paidCases": 1592,
+          "reportedRatePercent": 98.15
+        },
+        {
+          "name": "Đảng bộ phường Thuận An",
+          "totalMembers": 624,
+          "paidCases": 616,
+          "reportedRatePercent": 100
+        },
+        {
+          "name": "Đảng bộ phường Thuận Hóa",
+          "totalMembers": 6065,
+          "paidCases": 5477,
+          "reportedRatePercent": 97.63
+        },
+        {
+          "name": "Đảng bộ phường Thủy Xuân",
+          "totalMembers": 1244,
+          "paidCases": 1145,
+          "reportedRatePercent": 97.86
+        },
+        {
+          "name": "Đảng bộ phường Vỹ Dạ",
+          "totalMembers": 1906,
+          "paidCases": 1705,
+          "reportedRatePercent": 96.93
+        },
+        {
+          "name": "Đảng bộ xã A Lưới 1",
+          "totalMembers": 1085,
+          "paidCases": 694,
+          "reportedRatePercent": 65.29
+        },
+        {
+          "name": "Đảng bộ xã A Lưới 2",
+          "totalMembers": 1839,
+          "paidCases": 1589,
+          "reportedRatePercent": 92.65
+        },
+        {
+          "name": "Đảng bộ xã A Lưới 3",
+          "totalMembers": 863,
+          "paidCases": 830,
+          "reportedRatePercent": 99.28
+        },
+        {
+          "name": "Đảng bộ xã A Lưới 4",
+          "totalMembers": 1051,
+          "paidCases": 948,
+          "reportedRatePercent": 95.76
+        },
+        {
+          "name": "Đảng bộ xã A Lưới 5",
+          "totalMembers": 369,
+          "paidCases": 330,
+          "reportedRatePercent": 90.91
+        },
+        {
+          "name": "Đảng bộ xã Bình Điền",
+          "totalMembers": 680,
+          "paidCases": 627,
+          "reportedRatePercent": 92.61
+        },
+        {
+          "name": "Đảng bộ xã Chân Mây - Lăng Cô",
+          "totalMembers": 818,
+          "paidCases": 788,
+          "reportedRatePercent": 100
+        },
+        {
+          "name": "Đảng bộ xã Hưng Lộc",
+          "totalMembers": 502,
+          "paidCases": 455,
+          "reportedRatePercent": 92.67
+        },
+        {
+          "name": "Đảng bộ xã Khe Tre",
+          "totalMembers": 722,
+          "paidCases": 687,
+          "reportedRatePercent": 98
+        },
+        {
+          "name": "Đảng bộ xã Long Quảng",
+          "totalMembers": 673,
+          "paidCases": 603,
+          "reportedRatePercent": 93.78
+        },
+        {
+          "name": "Đảng bộ xã Lộc An",
+          "totalMembers": 839,
+          "paidCases": 807,
+          "reportedRatePercent": 98.78
+        },
+        {
+          "name": "Đảng bộ xã Nam Đông",
+          "totalMembers": 630,
+          "paidCases": 570,
+          "reportedRatePercent": 94.68
+        },
+        {
+          "name": "Đảng bộ xã Phú Hồ",
+          "totalMembers": 626,
+          "paidCases": 578,
+          "reportedRatePercent": 98.13
+        },
+        {
+          "name": "Đảng bộ xã Phú Lộc",
+          "totalMembers": 1196,
+          "paidCases": 1134,
+          "reportedRatePercent": 100.35
+        },
+        {
+          "name": "Đảng bộ xã Phú Vang",
+          "totalMembers": 1021,
+          "paidCases": 969,
+          "reportedRatePercent": 98.98
+        },
+        {
+          "name": "Đảng bộ xã Phú Vinh",
+          "totalMembers": 610,
+          "paidCases": 600,
+          "reportedRatePercent": 99.17
+        },
+        {
+          "name": "Đảng bộ xã Quảng Điền",
+          "totalMembers": 1324,
+          "paidCases": 1259,
+          "reportedRatePercent": 99.84
+        },
+        {
+          "name": "Đảng bộ xã Vinh Lộc",
+          "totalMembers": 721,
+          "paidCases": 705,
+          "reportedRatePercent": 100.14
+        },
+        {
+          "name": "Đảng bộ xã Đan Điền",
+          "totalMembers": 980,
+          "paidCases": 882,
+          "reportedRatePercent": 92.84
+        },
+        {
+          "name": "Đảng bộ Đại học Huế",
+          "totalMembers": 3783,
+          "paidCases": 3160,
+          "reportedRatePercent": 84.13
+        },
+        {
+          "name": "Đảng bộ Ủy ban nhân dân thành phố Huế",
+          "totalMembers": 3516,
+          "paidCases": 3346,
+          "reportedRatePercent": 95.49
+        }
+      ]
     },
-    "caution": "Số liệu 46 đơn vị chưa khớp hoàn toàn với dòng tổng cấp thành phố; KPI sử dụng dòng tổng thành phố, không cộng hai cấp và chưa công khai bảng xếp hạng đơn vị."
+    "caution": "Số liệu 46 đơn vị chưa khớp hoàn toàn với dòng tổng cấp thành phố; KPI sử dụng dòng tổng thành phố, không cộng hai cấp. Tỷ lệ từng đơn vị giữ theo nguồn; tỷ lệ vượt 100% cần đối chiếu."
   },
   "reportingPeriod": "2026-11"
 }
