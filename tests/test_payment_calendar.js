@@ -50,7 +50,7 @@ console.log('Vietnam reporting-calendar rollover and approved-month archive PASS
    silently rejected 2026-10, even though the archive was not deleted. */
 async function verifyRealArchivedOctober(){
  const start=source.indexOf(" const archiveTask=read('data/payment-history.json').then(idx=>{");
- const end=source.indexOf("\n await Promise.all([menuTask",start);
+ const end=source.indexOf("\n await Promise.all([reportTask,menuTask",start);
  assert(start>=0&&end>start,'Archive index loader must exist');
  const historyState={paymentHistory:[],view:'finance'};
  let renderCount=0;
