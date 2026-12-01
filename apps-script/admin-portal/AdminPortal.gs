@@ -21,6 +21,11 @@ const CDS_ADMIN_MODULE_KEYS_=[
  'CHƯA KHAI BÁO THEO ĐƠN VỊ CHA','TÀI KHOẢN NGÂN HÀNG'
 ];
 const CDS_ADMIN_SOURCE_KEYS_=['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
+const CDS_ADMIN_SOURCE_KEYS_V4_=['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG'];
+function cdsAdminStageKeys_(rows){
+ return rows.some(r=>String(r[0]||'').trim()==='TTHC')?
+  CDS_ADMIN_SOURCE_KEYS_V4_:CDS_ADMIN_SOURCE_KEYS_;
+}
 // No manual KY_BAO_CAO switch: use the review date of the current Excel batch.
 function cdsAdminCurrentMonth_(){
  return Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM').slice(0,7);
@@ -150,7 +155,7 @@ function cdsAdminGetSnapshot(token){
     approvedOn:String(r[3]||'').slice(0,30),
     scope:String(r[4]||'').slice(0,300)}));
  const staged=staging?staging.getRange(2,1,4,9).getDisplayValues()
-  .filter(r=>CDS_ADMIN_SOURCE_KEYS_.includes(r[0]))
+  .filter(r=>[...CDS_ADMIN_SOURCE_KEYS_,'TTHC'].includes(r[0]))
   .map(r=>({code:r[0],name:String(r[1]||'').slice(0,130),
     rows:Number(r[4])||0,snapshot:String(r[5]||'').slice(0,20),
     status:String(r[7]||'').slice(0,50)})):[];
@@ -160,9 +165,10 @@ function cdsAdminGetSnapshot(token){
  const stageRows=staging?staging.getRange(2,1,4,9).getDisplayValues():[];
  const period=staged.length===4?String(staged[0].snapshot||'').slice(0,7):'';
  const currentPeriod=cdsAdminCurrentMonth_();
- const complete=CDS_ADMIN_SOURCE_KEYS_.every(k=>staged.some(r=>r.code===k&&
+ const stageKeys=cdsAdminStageKeys_(stageRows),v4=stageKeys.includes('TTHC');
+ const complete=stageKeys.every(k=>staged.some(r=>r.code===k&&
    r.status==='ĐÃ DUYỆT'&&r.snapshot.slice(0,7)===period));
- const alreadyLive=CDS_ADMIN_SOURCE_KEYS_.every(k=>{
+ const alreadyLive=stageKeys.every(k=>{
    const row=stageRows.find(r=>r[0]===k),active=live.find(r=>r[0]===k);
    return row&&active&&row[2]===active[2]&&row[3]===active[3];
  });
@@ -178,7 +184,8 @@ function cdsAdminGetSnapshot(token){
  }catch(error){console.warn('Cannot read optional pre-promotion warning');}
  const suggestedSnapshot=cdsAdminSuggestedStageDate_(stageRows);
  const promotion={period,currentPeriod,warning:pendingWarning,
-   ready:!!(complete&&/^20\d{2}-(0[1-9]|1[0-2])$/.test(period)&&
+  reason:v4?'Bộ TTHC mới có thể kiểm tra và duyệt nháp. Cần cập nhật STATS HUB/publisher trước khi chuyển nguồn chính thức; không ghi đè bộ cũ.':'',
+  ready:!!(!v4&&complete&&/^20\d{2}-(0[1-9]|1[0-2])$/.test(period)&&
      period<=currentPeriod&&!alreadyLive),
    completed:!!alreadyLive};
  return {nav,modules,staged,promotion,suggestedSnapshot,serverTime:new Date().toISOString(),
@@ -243,7 +250,7 @@ function cdsAdminSetModule(token,name,on){
  }finally{lock.releaseLock();}
 }
 function cdsAdminSetStagedReview(token,code,on,snapshot){
- if(typeof on!=='boolean'||!CDS_ADMIN_SOURCE_KEYS_.includes(code))
+ if(typeof on!=='boolean'||![...CDS_ADMIN_SOURCE_KEYS_,'TTHC'].includes(code))
    throw Error('Mã nguồn không hợp lệ');
  const iso=String(snapshot||'').trim();
  if(!/^20\d{2}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.test(iso))
@@ -283,7 +290,7 @@ function cdsAdminApproveStagedBatch(token,reportDate){
    const sh=hub.getSheetByName('DU_LIEU_CHO_DUYET');
    if(!sh)throw Error('Không có dữ liệu nháp để duyệt');
    const rows=sh.getRange(2,1,4,9).getDisplayValues();
-   const keys=CDS_ADMIN_SOURCE_KEYS_;
+   const keys=cdsAdminStageKeys_(rows);
    if(rows.length!==4||keys.some(k=>rows.filter(r=>r[0]===k).length!==1))
      throw Error('Không có đủ bốn nguồn nháp khác loại');
    const autoDate=cdsAdminSuggestedStageDate_(rows);
@@ -335,11 +342,13 @@ function cdsAdminCheckExcel(token){
   const result=cdstuhuePreflightExcel4_();
   if(!result.valid||!result.reconciled)throw Error('Bộ bốn file chưa đối chiếu khớp');
   const safe={};
-  CDS_ADMIN_SOURCE_KEYS_.forEach(k=>{
-    const r=result.sources[k];
+  (result.sources.TTHC?CDS_ADMIN_SOURCE_KEYS_V4_:CDS_ADMIN_SOURCE_KEYS_).forEach(k=>{
+   const r=result.sources[k];
     safe[k]={rows:r.rows,
       members:r.members||0,registered:r.registered||0,notRegistered:r.notRegistered||0,
-      required:r.required||0,received:r.received||0,notFiled:r.notFiled||0};
+      required:r.required||0,received:r.received||0,notFiled:r.notFiled||0,
+     inProgress:r.inProgress||0,rejected:r.rejected||0,completed:r.completed||0,
+     onTimeReported:r.onTimeReported||0,lateReported:r.lateReported||0};
   });
   return {ok:true,reconciled:true,sources:safe,
     warnings:result.warnings||[],
@@ -350,10 +359,11 @@ function cdsAdminStageExcel(token){
   cdsAdminSession_(token);
   const out=cdstuhueStageExcel4_();
   const safe={};
-  if(out.sources)CDS_ADMIN_SOURCE_KEYS_.forEach(k=>{
+  if(out.sources)(out.sources.TTHC?CDS_ADMIN_SOURCE_KEYS_V4_:CDS_ADMIN_SOURCE_KEYS_).forEach(k=>{
     const r=out.sources[k]||{};
     safe[k]={rows:r.rows||0,members:r.members||0,notFiled:r.notFiled||0,
-      registered:r.registered||0,notRegistered:r.notRegistered||0};
+      registered:r.registered||0,notRegistered:r.notRegistered||0,
+     inProgress:r.inProgress||0,rejected:r.rejected||0,completed:r.completed||0};
   });
   const hub=cdsAdminHub_(token);
   cdsAdminAudit_(hub,'TẠO BỘ NHÁP EXCEL','Bốn nguồn','',out.mode);
@@ -386,6 +396,8 @@ function cdsAdminPromoteStaged(token,confirmation,acceptMissingDrift){
     if(!stage||!registry||!policy||!overview||!rank)
       throw Error('STATS HUB thiếu tab bắt buộc, chưa chuyển nguồn');
     const rows=stage.getRange(2,1,4,9).getDisplayValues(),byKey={};
+    if(rows.some(r=>String(r[0]||'').trim()==='TTHC'))
+     throw Error('Bộ TTHC mới chỉ được tạo nháp/duyệt. Cơ chế chuyển CHUA_KHAI cũ chưa hỗ trợ nguồn TTHC; cần nâng cấp publisher STATS HUB, tránh làm sai dữ liệu. Chưa ghi đè dữ liệu gốc.');
     rows.forEach(row=>{
       const key=String(row[0]||'').trim();
       if(!CDS_ADMIN_SOURCE_KEYS_.includes(key)||byKey[key])
