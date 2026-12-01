@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "visible": {
-    "overview": false,
+    "overview": true,
     "finance": false,
     "units": false,
     "chinh-thuc": false,

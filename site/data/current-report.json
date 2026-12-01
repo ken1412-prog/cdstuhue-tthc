@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "public": true,
+  "reportType": "aggregate-from-four-uploaded-excel-files",
+  "asOf": "2026-12-01",
+  "note": "Số liệu tổng hợp từ 4 tệp Excel do người quản trị cung cấp ngày 01/12/2026; chưa đối chiếu trực tiếp với hệ thống nguồn.",
+  "tthc": {
+    "period": "Từ tháng 11/2026 đến tháng 12/2026",
+    "inProgress": 985,
+    "rejected": 1583,
+    "completed": 34386,
+    "onTimeReported": 35371,
+    "lateReported": 0,
+    "procedures": [
+      {
+        "code": "1.014534",
+        "name": "Chuyển sinh hoạt Đảng chính thức",
+        "inProgress": 69,
+        "rejected": 16,
+        "completed": 0,
+        "onTimeReported": 69,
+        "lateReported": 0
+      },
+      {
+        "code": "2.002816",
+        "name": "Lấy ý kiến nhận xét của chi ủy, chi bộ đối với đảng viên thực hiện nhiệm vụ nơi cư trú",
+        "inProgress": 898,
+        "rejected": 1563,
+        "completed": 34386,
+        "onTimeReported": 35284,
+        "lateReported": 0
+      },
+      {
+        "code": "2.002815",
+        "name": "Chuyển sinh hoạt Đảng tạm thời",
+        "inProgress": 18,
+        "rejected": 4,
+        "completed": 0,
+        "onTimeReported": 18,
+        "lateReported": 0
+      }
+    ],
+    "caution": "Chỉ tiêu 'xử lý đúng hạn' theo file là 35.371, bằng 34.386 xử lý xong cộng 985 đang xử lý; không diễn giải là 35.371 hồ sơ đã hoàn thành đúng hạn."
+  },
+  "bank": {
+    "scope": "Cơ quan/tổ chức (không phải tài khoản cá nhân)",
+    "totalOrganizations": 2878,
+    "configured": 2566,
+    "notConfigured": 312,
+    "configuredPercent": 89.16,
+    "caution": "Tổng hợp tình trạng cấu hình tài khoản ngân hàng của tổ chức. Không đăng số tài khoản hay dữ liệu cá nhân."
+  },
+  "payment": {
+    "sourceDate": "01/12/2026",
+    "periodLabel": "Bản xuất ngày 01/12/2026",
+    "city": {
+      "totalMembers": 57260,
+      "officialMembers": 57102,
+      "temporaryMembers": 85,
+      "exemptMembers": 2516,
+      "awaitingCorrection": 93,
+      "awaitingPayment": 1405,
+      "paidCases": 51520,
+      "noRecord": 1820,
+      "paidAmountVnd": 3945194000,
+      "reportedRatePercent": 94.24,
+      "rateDenominator": 54671
+    },
+    "subunits": {
+      "count": 46,
+      "totalMembers": 56323,
+      "paidCases": 51517,
+      "paidAmountVnd": 3944939000,
+      "overHundredPercentRows": 5
+    },
+    "caution": "Số liệu 46 đơn vị chưa khớp hoàn toàn với dòng tổng cấp thành phố; KPI sử dụng dòng tổng thành phố, không cộng hai cấp và chưa công khai bảng xếp hạng đơn vị."
+  }
+}

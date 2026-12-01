@@ -38,18 +38,19 @@ const demoProgress=[
 {unit:'Đơn vị minh họa B',procedure:'dang-phi',progress:79,received:125,completed:99,updated:'2026-10-23',public:true,demo:true},
 {unit:'Đơn vị minh họa C',procedure:'dang-phi',progress:54,received:88,completed:47,updated:'2026-10-23',public:true,demo:true}
 ];
-const MENU_DEFAULTS={'overview':false,'finance':false,'units':false,
+const MENU_DEFAULTS={'overview':true,'finance':false,'units':false,
  'chinh-thuc':false,'tam-thoi':false,'nhan-xet':false,'dang-phi':false,
  'qa-all':true,'qa-tthc':true,'qa-stdv':true,'qa-csdl':true,
  'resources':false,'reports':false,'guide':false,'assistant':true};
-const state={menu:{...MENU_DEFAULTS},menuReady:true,pendingView:null,qa:[],qaLoading:true,qaLoadError:false,progress:[],finance:null,stats:null,statsCheck:'checking',paymentArchive:null,paymentHistory:[],paymentQuery:'',paymentStatus:'all',paymentSort:'rank',view:'qa-all',filter:'',query:'',unitQuery:'',sort:'default',page:0,generatedAt:'',demo:false,local:false,loadError:null};
-const NAV_FALLBACK=['qa-all','qa-tthc','qa-stdv','qa-csdl',
+const state={menu:{...MENU_DEFAULTS},menuReady:true,pendingView:null,qa:[],qaLoading:true,qaLoadError:false,progress:[],finance:null,stats:null,report:null,statsCheck:'checking',paymentArchive:null,paymentHistory:[],paymentQuery:'',paymentStatus:'all',paymentSort:'rank',view:'overview',filter:'',query:'',unitQuery:'',sort:'default',page:0,generatedAt:'',demo:false,local:false,loadError:null};
+const NAV_FALLBACK=['overview','qa-all','qa-tthc','qa-stdv','qa-csdl',
   'resources','reports','guide','units','chinh-thuc','tam-thoi','nhan-xet','dang-phi'];
-// Temporary public mode: only approved Q&A is accessible until finance is verified.
-const PUBLIC_QA_ONLY=true;
+// Verified Excel aggregate and approved Q&A only; outdated finance views stay closed.
+const PUBLIC_SNAPSHOT_AND_QA_ONLY=true;
 function viewAllowed(id){return id==='closed'||(id!=='assistant'&&
- (!PUBLIC_QA_ONLY||id.startsWith('qa-'))&&
- Object.prototype.hasOwnProperty.call(MENU_DEFAULTS,id)&&state.menu[id]===true);}
+ (!PUBLIC_SNAPSHOT_AND_QA_ONLY||id==='overview'||id.startsWith('qa-'))&&
+ Object.prototype.hasOwnProperty.call(MENU_DEFAULTS,id)&&
+ (id==='overview'||state.menu[id]===true));}
 function firstVisibleView(){return NAV_FALLBACK.find(id=>viewAllowed(id))||'closed';}
 function procedureMenu(){
  const entries=Object.entries(PROCEDURES).filter(([id])=>viewAllowed(id));
@@ -143,6 +144,11 @@ async function loadDataCore(){
   try{return await fetchPublishedJson(path)}
   catch(e){hadError=true;issues.push(path+': '+String(e?.message||e));return null}
  };
+ const reportTask=read('data/current-report.json').then(payload=>{
+   if(payload?.schema===1&&payload?.public===true&&payload?.tthc&&payload?.bank&&payload?.payment){
+    state.report=payload;updateGlobal();if(state.view==='overview')render();
+   }
+ });
  const menuTask=read('data/menu.json').then(payload=>{
   if(payload&&payload.schema===1&&payload.visible&&typeof payload.visible==='object'){
    const next={...MENU_DEFAULTS};
@@ -222,7 +228,7 @@ async function loadDataCore(){
    if(state.view==='finance')render();
   }
  });
- await Promise.all([menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask]);
+ await Promise.all([reportTask,menuTask,qaTask,progressTask,financeTask,statsTask,archiveTask]);
  state.local=false;
  state.loadError=issues.length?issues.join('; '):null;
  lastStaticLoadHadError=hadError;
@@ -431,7 +437,7 @@ function refreshLivePublished(){
   loadApprovedLiveScript('menu','cdstuhueMenuReceive',applyLiveMenu)
  ]);
 }
-function updateGlobal(){const q=published(),by=g=>q.filter(x=>x.group===g).length;const qc=state.qaLoading&&!state.demo?'…':null;$('#qaTotalSide').textContent=qc??q.length;$('#qaTthcSide').textContent=qc??by('tthc');$('#qaStdvSide').textContent=qc??by('stdv');$('#qaCsdlSide').textContent=qc??by('csdl');const approvedDate=PUBLIC_QA_ONLY?String(state.generatedAt||'').slice(0,10):(state.stats?.period===currentReportMonth()?state.stats.approvedDate:null);
+function updateGlobal(){const q=published(),by=g=>q.filter(x=>x.group===g).length;const qc=state.qaLoading&&!state.demo?'…':null;$('#qaTotalSide').textContent=qc??q.length;$('#qaTthcSide').textContent=qc??by('tthc');$('#qaStdvSide').textContent=qc??by('stdv');$('#qaCsdlSide').textContent=qc??by('csdl');const approvedDate=PUBLIC_SNAPSHOT_AND_QA_ONLY?(state.report?.asOf||String(state.generatedAt||'').slice(0,10)):(state.stats?.period===currentReportMonth()?state.stats.approvedDate:null);
  const approvedMatch=typeof approvedDate==='string'?approvedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/):null;
  const approvedFull=approvedMatch?approvedMatch[3]+'/'+approvedMatch[2]+'/'+approvedMatch[1]:state.statsCheck==='checking'?'Đang đồng bộ':'—';
  const approvedShort=approvedMatch?approvedMatch[3]+'/'+approvedMatch[2]:state.statsCheck==='checking'?'…':'—';
@@ -809,7 +815,41 @@ function statsDashboard(){
  return '<div class="stats-grid stats-dashboard-grid">'+panels+'</div>';
 }
 function financeView(){return paymentMonthControls()+statsDashboard()}
-function overview(){
+function currentReportOverview(){
+ const r=state.report;
+ if(!r)return '<section class="panel cds-report-loading"><h2>Đang tải báo cáo mới</h2><p>Trong lúc số liệu chưa sẵn sàng, bạn vẫn có thể tra cứu các câu hỏi đã duyệt.</p><button class="btn" data-view="qa-all">Mở kho hỏi – đáp →</button></section>';
+ const fmt=n=>pretty.format(Number(n)||0);
+ const card=(label,value,note)=>'<article class="cds-report-card"><small>'+E(label)+'</small><strong>'+E(value)+'</strong><span>'+E(note)+'</span></article>';
+ const t=r.tthc,b=r.bank,p=r.payment,city=p.city;
+ const rows=t.procedures.map(x=>'<tr><th scope="row">'+E(x.name)+'</th><td>'+fmt(x.inProgress)+'</td><td>'+fmt(x.rejected)+'</td><td>'+fmt(x.completed)+'</td></tr>').join('');
+ return '<div class="cds-report" id="currentReport">'+
+  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · 01/12/2026</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>Số liệu cấp thành phố và tình trạng TTHC từ 4 báo cáo Excel mới; không dùng chỉ tiêu tài khoản cá nhân chưa khai báo.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
+  '<div class="cds-report-kpis">'+
+   card('TTHC đang xử lý',fmt(t.inProgress),'03 loại thủ tục trong báo cáo')+
+   card('TTHC xử lý xong',fmt(t.completed),'Không tính hồ sơ đang xử lý')+
+   card('Cơ quan có tài khoản ngân hàng',fmt(b.configured)+' / '+fmt(b.totalOrganizations),b.configuredPercent.toFixed(2).replace('.',',')+'% đã cấu hình')+
+   card('Hồ sơ đảng phí đã nộp',fmt(city.paidCases),city.reportedRatePercent.toFixed(2).replace('.',',')+'% theo công thức báo cáo')+
+  '</div>'+
+  '<div class="cds-report-grid">'+
+    '<section class="cds-report-panel cds-report-wide"><div class="cds-report-panel-head"><div><span>THỦ TỤC HÀNH CHÍNH</span><h3>Tình trạng xử lý hồ sơ</h3><p>'+E(t.period)+'</p></div><span class="cds-report-note">'+fmt(t.rejected)+' đã từ chối</span></div>'+
+      '<div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th scope="col">Thủ tục</th><th scope="col">Đang xử lý</th><th scope="col">Đã từ chối</th><th scope="col">Đã xử lý xong</th></tr></thead><tbody>'+rows+'<tr class="cds-report-total"><th scope="row">Tổng cộng</th><td>'+fmt(t.inProgress)+'</td><td>'+fmt(t.rejected)+'</td><td>'+fmt(t.completed)+'</td></tr></tbody></table></div>'+
+      '<p class="cds-report-footnote">Theo file: '+fmt(t.onTimeReported)+' hồ sơ được xếp “xử lý đúng hạn”, '+fmt(t.lateReported)+' trễ hạn. Chỉ tiêu “đúng hạn” trong nguồn bao gồm cả hồ sơ đang xử lý, không đồng nghĩa số hồ sơ đã hoàn thành.</p></section>'+
+    '<section class="cds-report-panel"><div class="cds-report-panel-head"><div><span>TÀI KHOẢN NGÂN HÀNG</span><h3>Trạng thái cấp cơ quan</h3></div></div>'+
+       '<div class="cds-report-bank"><div class="cds-report-bank-track"><i style="width:'+Number(b.configuredPercent).toFixed(2)+'%"></i></div><div class="cds-report-bank-row"><span>Đã có tài khoản</span><b>'+fmt(b.configured)+'</b></div><div class="cds-report-bank-row"><span>Chưa có tài khoản</span><b>'+fmt(b.notConfigured)+'</b></div><div class="cds-report-bank-row cds-report-bank-total"><span>Tổng cơ quan</span><b>'+fmt(b.totalOrganizations)+'</b></div></div>'+
+       '<p class="cds-report-footnote">Đây là tình trạng của <b>cơ quan, tổ chức</b>, không phải tài khoản cá nhân. Không công khai số tài khoản ngân hàng.</p></section>'+
+    '<section class="cds-report-panel"><div class="cds-report-panel-head"><div><span>ĐẢNG PHÍ</span><h3>Thu nộp cấp thành phố</h3><p>'+E(p.periodLabel)+'</p></div></div>'+
+       '<div class="cds-report-money"><strong>'+fmt(city.paidAmountVnd)+' đ</strong><small>Tổng tiền đã nộp theo báo cáo</small></div>'+
+       '<div class="cds-report-bank-row"><span>Đã nộp</span><b>'+fmt(city.paidCases)+'</b></div>'+
+       '<div class="cds-report-bank-row"><span>Chờ nộp</span><b>'+fmt(city.awaitingPayment)+'</b></div>'+
+       '<div class="cds-report-bank-row"><span>Chờ điều chỉnh</span><b>'+fmt(city.awaitingCorrection)+'</b></div>'+
+       '<div class="cds-report-bank-row"><span>Chưa phát sinh hồ sơ</span><b>'+fmt(city.noRecord)+'</b></div>'+
+       '<p class="cds-report-footnote">Tỷ lệ '+city.reportedRatePercent.toFixed(2).replace('.',',')+'% lấy theo công thức trong báo cáo. Không cộng các trạng thái này như những nhóm loại trừ nhau.</p></section>'+
+   '</div>'+
+   '<div class="cds-report-source"><b>Phạm vi công bố:</b> Chỉ số tổng hợp từ 4 tệp Excel mới; không có số tài khoản ngân hàng chi tiết. '+fmt(p.subunits.count)+' đơn vị cấp dưới chưa đối chiếu khớp hoàn toàn với tổng thành phố, nên không dùng số cộng của các đơn vị làm KPI. <span>'+E(r.note)+'</span></div>'+
+   '<div class="cds-report-actions"><button class="btn" type="button" data-view="qa-all">Tra cứu hỏi – đáp kỹ thuật →</button></div>'+
+  '</div>';
+}
+function overview(){if(PUBLIC_SNAPSHOT_AND_QA_ONLY)return currentReportOverview();
  const q=published(),cats=Object.keys(GROUPS).filter(k=>viewAllowed('qa-'+k));
  const procs=Object.entries(PROCEDURES).filter(([id])=>viewAllowed(id));
  const stats=[];
@@ -877,7 +917,7 @@ return `<div class="stat-grid">${stat('Công khai',group?GROUPS[group].full:'Cá
 function resourcesView(){return `<div class="category-grid"><div class="panel"><div class="panel-head"><h2>◈ Kho TTHC</h2><span class="badge">Hỏi – đáp</span></div><p class="small-note">Hướng dẫn thủ tục, vướng mắc thanh toán và phân quyền từ các câu hỏi đã duyệt.</p><button class="btn dark" data-view="qa-tthc">Mở hỏi đáp →</button></div><div class="panel"><div class="panel-head"><h2>◷ Sổ tay Đảng viên</h2><span class="badge">Hỏi – đáp</span></div><p class="small-note">Tra cứu các tình huống sử dụng, tài khoản, sinh hoạt và điểm danh.</p><button class="btn dark" data-view="qa-stdv">Mở hỏi đáp →</button></div><div class="panel"><div class="panel-head"><h2>▥ CSDL 4.0</h2><span class="badge">Hỏi – đáp</span></div><p class="small-note">Tra cứu lỗi dữ liệu, đồng bộ và thông tin tài khoản.</p><button class="btn dark" data-view="qa-csdl">Mở hỏi đáp →</button></div></div><div class="section-heading"><h2>Tài liệu và hệ thống tham khảo</h2></div><section class="panel"><div class="guide-list"><div class="guide-item"><h3>Dịch vụ công của Đảng</h3><p>Truy cập bằng địa chỉ do cơ quan quản lý cung cấp. Website này chỉ hỗ trợ tra cứu, không tiếp nhận hay xử lý hồ sơ.</p></div><div class="guide-item"><h3>Website tham khảo Lào Cai</h3><p><a href="https://laocai-cds.github.io/tthc/" target="_blank" rel="noopener noreferrer">laocai-cds.github.io/tthc/ ↗</a> — giao diện dashboard tham khảo độc lập, số liệu và nghiệp vụ của Lào Cai không được nhập vào bản thống kê này.</p></div><div class="guide-item"><h3>Kho tài liệu địa phương</h3><p>Chưa cấu hình liên kết công khai. Khi có danh mục tài liệu được duyệt, có thể bổ sung ở trang này mà không cần thay các QA gốc.</p></div></div></section>`}
 function guideView(){return `<div class="columns"><section class="panel"><div class="panel-head"><h2>Hướng dẫn sử dụng cho người xem</h2><span class="badge">Tra cứu công khai</span></div><div class="guide-list"><div class="guide-item"><h3>1. Tra cứu thủ tục và thống kê</h3><p>Tra cứu danh mục đang được hiển thị, kho QA công khai và chuyên đề thống kê đã duyệt. Dấu “—” nghĩa là chưa có dữ liệu, không phải số 0.</p></div><div class="guide-item"><h3>2. Tìm câu hỏi</h3><p>Mở Hỏi – đáp, gõ từ khóa có dấu hoặc không dấu. Chọn câu phù hợp để đọc đầy đủ nội dung trả lời.</p></div><div class="guide-item"><h3>3. Dùng trợ lý tra cứu nhanh</h3><p>Bấm nút ở góc menu, nhập vấn đề đang gặp. Công cụ gợi ý kết quả dựa trên tìm kiếm nội bộ; không gửi dữ liệu cho mô hình AI và không suy luận thêm câu trả lời.</p></div><div class="guide-item"><h3>4. In và xuất báo cáo</h3><p>Trong Báo cáo & xuất dữ liệu, chọn tải CSV công khai hoặc in báo cáo. Bảng tiến độ đang thiếu dữ liệu thì báo cáo sẽ ghi rõ tình trạng chưa kết nối.</p></div></div></section><section class="panel"><div class="panel-head"><h2>Hướng dẫn biên tập & xuất bản</h2><span class="badge warn">Dành cho quản trị</span></div><ol class="utility-steps"><li>Chỉnh nội dung gốc trong ba tab <b>QA TTHC</b>, <b>QA STDV</b>, <b>QA CSDL 4.0</b> như bình thường.</li><li>Mở tab <b>WEB_PUBLISH</b>, kiểm tra từng QA và đặt trạng thái <b>ĐÃ DUYỆT</b> nếu đủ điều kiện công khai.</li><li>Nếu nội dung có dữ liệu nhạy cảm, không duyệt trước khi sửa bản gốc hoặc tạo phiên bản công khai an toàn.</li><li>Thiết lập Apps Script và GitHub Actions theo README của gói mã nguồn; khi đó hệ thống mới tự cập nhật.</li><li>Đối với thống kê đảng phí, nhập số liệu đã cho phép công khai vào tab <b>WEB_FINANCE_PUBLIC</b> và xác nhận duyệt qua menu Apps Script. Sau khi đổi trạng thái thành <b>TẠM ẨN</b>, chờ lần xuất bản mới.</li></ol><div class="small-note"><strong>Lưu ý:</strong> Trang này là giao diện tra cứu và báo cáo. Không chứa mật khẩu, mã truy cập hoặc đường dẫn chỉnh sửa nội bộ của Google Sheet.</div><button class="btn" data-action="demo">◈ Thử giao diện với dữ liệu minh họa</button></section></div>`}
 function reportsView(){const qa=published(),p=progress();return `<div class="report-hero"><div><h3>Xuất báo cáo từ dữ liệu đã công khai</h3><p>Không bao gồm cột Messages nội bộ, độ tin cậy nội bộ, nguồn hỏi và nguồn trả lời chưa duyệt.</p></div><div class="head-actions"><button class="btn dark" data-action="export-qa">⇩ QA (CSV)</button> <button class="btn" data-action="export-finance">⇩ Thống kê đảng phí</button> <button class="btn" data-action="export-progress">⇩ Tiến độ (CSV)</button> <button class="btn" data-action="upload-progress">⇧ Nhập JSON để xem thử</button><input type="file" id="progressFile" accept="application/json,.json" class="hidden"> <button class="btn" data-action="print">▤ In / PDF</button></div></div><div class="columns"><section class="panel"><div class="panel-head"><h2>Kho hỏi – đáp được xuất bản</h2><span class="badge good">${qa.length} QA</span></div><div class="mini-grid">${Object.entries(GROUPS).filter(([k])=>viewAllowed('qa-'+k)).map(([k,v])=>`<div class="mini-card"><span>${E(v.full)}</span><strong>${qa.filter(x=>x.group===k).length}</strong></div>`).join('')}<div class="mini-card"><span>Bản xuất</span><strong style="font-size:13px">${E(DATE(state.generatedAt))}</strong></div></div></section><section class="panel"><div class="panel-head"><h2>Tiến độ hành chính</h2><span class="badge ${p.length?'good':'warn'}">${p.length} bản ghi</span></div>${progressBars()}<div class="small-note">Khi chưa có số liệu được kết nối, không tự suy ra mức hoàn thành.</div></section></div><section class="panel"><div class="panel-head"><h2>Kiểm soát trước khi công khai</h2></div><p style="font-size:12px;color:#748396">Mọi nội dung đã xuất bản trên Internet có thể được lưu lại bởi công cụ tìm kiếm và người truy cập. Chỉ duyệt những câu hỏi và câu trả lời được phép công khai. Mặc định không xuất bản mã CCCD, số điện thoại, hồ sơ cụ thể, các đoạn hội thoại nội bộ và nguồn Messages.</p></section>`}
-function subtitle(view){if(view==='overview')return ['Không gian điều hành số',''];if(view==='finance')return ['Thống kê đảng phí & tài khoản ngân hàng',''];if(view==='units')return ['Bảng tiến độ tổng','Báo cáo tiến độ cho các danh mục hiện được phép hiển thị.'];if(PROCEDURES[view])return [PROCEDURES[view].title,PROCEDURES[view].help];if(view.startsWith('qa-')){const group=selectedGroup();return [group?'Hỏi – đáp '+GROUPS[group].full:'Kho hỏi – đáp kỹ thuật','Tra cứu các tình huống đã được xét duyệt công khai; tìm kiếm có dấu hoặc không dấu.']}if(view==='resources')return ['Tài liệu & liên kết','Thư viện tài nguyên và các hệ thống tham khảo được phép truy cập công khai.'];if(view==='reports')return ['Báo cáo & xuất dữ liệu','In báo cáo, tải bảng dữ liệu và kiểm tra trạng thái đồng bộ.'];if(view==='guide')return ['Hướng dẫn sử dụng','Cách tra cứu, báo cáo và kiểm duyệt nội dung xuất bản.'];return subtitle('overview')}
+function subtitle(view){if(view==='overview')return ['Không gian điều hành số','Tổng hợp xử lý TTHC, tài khoản ngân hàng cơ quan và đảng phí theo báo cáo mới.'];if(view==='finance')return ['Thống kê đảng phí & tài khoản ngân hàng',''];if(view==='units')return ['Bảng tiến độ tổng','Báo cáo tiến độ cho các danh mục hiện được phép hiển thị.'];if(PROCEDURES[view])return [PROCEDURES[view].title,PROCEDURES[view].help];if(view.startsWith('qa-')){const group=selectedGroup();return [group?'Hỏi – đáp '+GROUPS[group].full:'Kho hỏi – đáp kỹ thuật','Tra cứu các tình huống đã được xét duyệt công khai; tìm kiếm có dấu hoặc không dấu.']}if(view==='resources')return ['Tài liệu & liên kết','Thư viện tài nguyên và các hệ thống tham khảo được phép truy cập công khai.'];if(view==='reports')return ['Báo cáo & xuất dữ liệu','In báo cáo, tải bảng dữ liệu và kiểm tra trạng thái đồng bộ.'];if(view==='guide')return ['Hướng dẫn sử dụng','Cách tra cứu, báo cáo và kiểm duyệt nội dung xuất bản.'];return subtitle('overview')}
 function render(){
  if(!state.menuReady){$('#page').innerHTML='<div class="notice"><strong>Đang tải danh mục công khai...</strong></div>';return;}
  if(!viewAllowed(state.view))state.view=firstVisibleView();
@@ -908,7 +948,7 @@ function route(view,{replace=false}={}){closePaymentDetail();
 }
 function syncFromUrl(){
  const url=new URL(location.href),v=url.searchParams.get('view');
- const requested=v||'qa-all';
+ const requested=v||(/hoi-dap\.html$/.test(url.pathname)?'qa-all':'overview');
  if(!state.menuReady)state.pendingView=requested;
  state.view=viewAllowed(requested)?requested:firstVisibleView();
  state.query='';state.page=0;
