@@ -175,6 +175,7 @@ jobs:
           node --check < apps-script/Code.gs
           node --check < apps-script/CDSTUHUE_DEPLOY_SINGLE.gs
           node tests/test_excel_intake.js
+          node tests/test_admin_tthc_v4.js
           node --check < apps-script/admin-portal/AdminPortal.gs
           node --check site/assets/admin-launcher.js
           node tests/test_admin_portal.js
