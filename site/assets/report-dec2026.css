@@ -1,0 +1,44 @@
+/* 2026-12 overview — Q&A unaffected */
+.cds-report{display:grid;gap:18px;color:#18304c}
+.cds-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;background:#f6fbff;border:1px solid #d2e3f2;border-radius:18px;padding:24px}
+.cds-report-heading h2{font-size:clamp(20px,2.5vw,27px);line-height:1.25;margin:7px 0 10px;color:#15304b}
+.cds-report-heading p{margin:0;color:#53697f;max-width:760px;font-size:13px}
+.cds-report-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#17647f}
+.cds-report-date{white-space:nowrap;font-size:12px;font-weight:750;padding:8px 12px;border-radius:100px;background:#e5f3fa;color:#1b5b7c}
+.cds-report-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.cds-report-card{min-width:0;padding:19px 16px;border:1px solid #dfe7f0;border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:8px;box-shadow:0 7px 18px rgba(20,50,80,.045)}
+.cds-report-card small{font-size:11px;font-weight:760;color:#5d7188;min-height:34px}
+.cds-report-card strong{font-size:clamp(24px,2.4vw,30px);line-height:1.15;overflow-wrap:anywhere;color:#0e536c;font-weight:820;letter-spacing:-.03em}
+.cds-report-card span{font-size:11px;color:#647990;line-height:1.5}
+.cds-report-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.cds-report-panel{background:#fff;border:1px solid #dce7ef;border-radius:18px;min-width:0;padding:21px;box-shadow:0 5px 20px rgba(32,74,113,.045)}
+.cds-report-wide{grid-column:1/-1}
+.cds-report-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:15px}
+.cds-report-panel-head span{font-size:10px;font-weight:850;letter-spacing:.09em;color:#29809e}
+.cds-report-panel-head h3{margin:6px 0 3px;font-size:20px;color:#17334b}
+.cds-report-panel-head p{font-size:12px;color:#697d8c;margin:0}
+.cds-report-note{background:#fff6e9;color:#975514!important;padding:7px 10px;border-radius:9px;letter-spacing:0!important;white-space:nowrap}
+.cds-report-table-wrap{overflow-x:auto;max-width:100%;border:1px solid #e3e9f0;border-radius:13px}
+.cds-report-table{width:100%;min-width:650px;border-collapse:collapse;text-align:right;font-size:12px}
+.cds-report-table th:first-child{text-align:left;width:51%;max-width:440px}
+.cds-report-table th,.cds-report-table td{padding:13px 12px;border-bottom:1px solid #e6ebf1;vertical-align:middle;font-variant-numeric:tabular-nums}
+.cds-report-table thead{background:#edf6fa;color:#254c65}
+.cds-report-table tbody th{font-weight:600;color:#34495c}
+.cds-report-table tbody tr:last-child th,.cds-report-table tbody tr:last-child td{border-bottom:0}
+.cds-report-table .cds-report-total{background:#f3f8fc;font-weight:800}
+.cds-report-footnote{font-size:11px;line-height:1.7;color:#60768a;margin:15px 0 0}
+.cds-report-bank-track{height:12px;background:#e8f0f5;border-radius:30px;overflow:hidden;margin:12px 0 17px}
+.cds-report-bank-track i{display:block;background:linear-gradient(90deg,#188b9b,#21b4a4);height:100%;border-radius:inherit}
+.cds-report-bank-row{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #e5edf1;padding:12px 0;font-size:12px;color:#526880}
+.cds-report-bank-row b{font-size:15px;color:#153e56;font-variant-numeric:tabular-nums}
+.cds-report-bank-total{border-bottom:0;font-weight:800}
+.cds-report-money{background:#f1f9fb;padding:16px;border-radius:13px;display:flex;flex-direction:column;gap:3px}
+.cds-report-money strong{font-size:clamp(21px,2.3vw,28px);color:#127084;letter-spacing:-.025em}
+.cds-report-money small{font-size:11px;color:#60778c}
+.cds-report-source{padding:17px 19px;border-left:3px solid #3a99b2;background:#f2f8fb;border-radius:0 12px 12px 0;font-size:11px;color:#506b80;line-height:1.75}
+.cds-report-source b{color:#1f5067}
+.cds-report-source span{display:block;color:#688297;margin-top:5px}
+.cds-report-actions{text-align:right}
+.cds-report-loading{padding:24px}
+@media(max-width:1000px){.cds-report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cds-report{gap:12px}.cds-report-heading{padding:17px;display:block}.cds-report-date{display:inline-block;margin-top:13px}.cds-report-kpis{gap:10px}.cds-report-card{padding:15px 12px}.cds-report-card small{min-height:42px}.cds-report-card strong{font-size:23px}.cds-report-grid{grid-template-columns:1fr}.cds-report-panel{padding:16px}.cds-report-panel-head{flex-wrap:wrap}.cds-report-money strong{font-size:22px}.cds-report-actions{text-align:stretch}.cds-report-actions .btn{width:100%}}
