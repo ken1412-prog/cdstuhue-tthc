@@ -667,6 +667,7 @@ function cdstuhueExcelIdentify_(sh) {
   const missing=cdstuhueExcelDescribe_(sh,'missing');
   if(missing.cols.unit&&(missing.cols.parent||missing.cols.code))
     return 'CHUA_KHAI';
+  if(cdstuhueTthcSchema_(sh))return 'TTHC';
   return '';
 }
 function cdstuhueExcelRead_(sh,desc,field) {
@@ -682,6 +683,7 @@ function cdstuhueExcelRead_(sh,desc,field) {
   return values;
 }
 function cdstuhueExcelValidate_(type,sh) {
+  if(type==='TTHC')return cdstuhueTthcValidate_(sh);
   const family=type==='THU_NOP'||type==='THU_NOP_CITY'?'payment':
     type==='CHUA_KHAI'?'missing':'banking';
   const desc=cdstuhueExcelDescribe_(sh,family),n=desc.rows;
@@ -767,6 +769,7 @@ function cdstuhueExcelValidate_(type,sh) {
  * Personal names are NOT copied into CHUA_KHAI_CHUAN (column C stays empty).
  */
 function cdstuhueNormalizeStagedSheet_(type,sh) {
+  if(type==='TTHC')return cdstuhueNormalizeTthcStagedSheet_(sh);
   const family=type==='THU_NOP'||type==='THU_NOP_CITY'?'payment':
     type==='CHUA_KHAI'?'missing':'banking';
   const desc=cdstuhueExcelDescribe_(sh,family);
@@ -1005,3 +1008,74 @@ function cdstuhueStageExcel4_() {
   }
 }
 
+
+
+/** New TTHC fourth source (not the retired personal CHUA_KHAI list).
+ * Accept header rows moved within first 9 rows, and validate the total row.
+ * Expose aggregate procedure counts only, never account/person records.
+ */
+function cdstuhueTthcSchema_(sh){
+ const n=Math.min(sh.getLastRow(),9),cols=Math.min(sh.getLastColumn(),10);
+ if(n<5||cols<9)return null;
+ const grid=sh.getRange(1,1,n,cols).getDisplayValues();
+ const wanted={code:'ma tthc',name:'ten tthc',progress:'ho so dang xu ly',
+  rejected:'ho so da tu choi',completed:'ho so xu ly xong',
+  onTime:'xu ly dung han',late:'xu ly tre han'};
+ for(let i=0;i<grid.length;i++){
+  const labels=grid[i].map(cdstuhueExcelNormalize_);
+  if(Object.values(wanted).every(k=>labels.includes(k)))
+   return {header:i+1,cols:Object.fromEntries(
+    Object.entries(wanted).map(([key,alias])=>[key,labels.indexOf(alias)]))};
+ }
+ return null;
+}
+function cdstuhueTthcValidate_(sh){
+ const spec=cdstuhueTthcSchema_(sh);
+ if(!spec)throw Error('TTHC: không nhận diện được tiêu đề các trạng thái xử lý');
+ const data=sh.getRange(spec.header+1,1,
+  sh.getLastRow()-spec.header,Math.min(sh.getLastColumn(),10)).getValues();
+ const totals={progress:0,rejected:0,completed:0,onTime:0,late:0};
+ const procedures=[],codes=new Set(),cols=spec.cols;
+ let totalRow=null;
+ for(let i=0;i<data.length;i++){
+  const r=data[i],code=String(r[cols.code]||'').trim();
+  if(cdstuhueExcelNormalize_(r[0])==='tong cong'){
+   if(totalRow)throw Error('TTHC: nhiều dòng tổng cộng');
+   totalRow=Object.fromEntries(Object.keys(totals).map(k=>
+    [k,cdstuhueExcelInt_(r[cols[k]],'TTHC tổng '+k)]));
+   continue;
+  }
+  if(!/^\d+\.\d{6}$/.test(code))continue; // secondary header
+  if(codes.has(code))throw Error('TTHC: trùng mã thủ tục '+code);
+  codes.add(code);
+  const name=String(r[cols.name]||'').trim();
+  if(!name)throw Error('TTHC: thiếu tên thủ tục dòng '+(spec.header+i+1));
+  const item={code,name};
+  for(const key of Object.keys(totals)){
+   item[key]=cdstuhueExcelInt_(r[cols[key]],'TTHC '+key+' dòng '+(spec.header+i+1));
+   totals[key]+=item[key];
+  }
+  procedures.push(item);
+ }
+ if(!totalRow||procedures.length<1||procedures.length>30)
+  throw Error('TTHC: thiếu dữ liệu thủ tục hoặc dòng tổng cộng');
+ for(const key of Object.keys(totals))
+  if(totals[key]!==totalRow[key])throw Error('TTHC: tổng '+key+' không khớp');
+ return {rows:procedures.length,inProgress:totals.progress,rejected:totals.rejected,
+  completed:totals.completed,onTimeReported:totals.onTime,
+  lateReported:totals.late,procedures};
+}
+function cdstuhueNormalizeTthcStagedSheet_(sh){
+ const values=cdstuhueTthcValidate_(sh),book=sh.getParent(),tab='CDSTUHUE_CHUAN';
+ if(book.getSheetByName(tab))throw Error('TTHC: tên tab chuẩn hóa đã tồn tại');
+ const sheet=book.insertSheet(tab);
+ const heads=['STT','Mã TTHC','Tên TTHC','Hồ sơ đang xử lý','Hồ sơ đã từ chối',
+  'Hồ sơ xử lý xong','Xử lý đúng hạn','Tỷ lệ đúng hạn','Xử lý trễ hạn','Tỷ lệ trễ hạn'];
+ const lines=values.procedures.map((r,i)=>[i+1,r.code,r.name,r.progress,r.rejected,
+  r.completed,r.onTime,'',r.late,'']);
+ const total=['Tổng cộng','','',values.inProgress,values.rejected,values.completed,
+  values.onTimeReported,'',values.lateReported,''];
+ sheet.getRange(1,1,lines.length+2,10).setValues([heads,...lines,total]);
+ sheet.setFrozenRows(1);
+ return tab;
+}
