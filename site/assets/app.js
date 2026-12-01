@@ -948,7 +948,7 @@ function route(view,{replace=false}={}){closePaymentDetail();
 }
 function syncFromUrl(){
  const url=new URL(location.href),v=url.searchParams.get('view');
- const requested=v||'overview';
+ const requested=v||(/hoi-dap\.html$/.test(url.pathname)?'qa-all':'overview');
  if(!state.menuReady)state.pendingView=requested;
  state.view=viewAllowed(requested)?requested:firstVisibleView();
  state.query='';state.page=0;
