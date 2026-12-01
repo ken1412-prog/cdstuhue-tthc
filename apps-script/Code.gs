@@ -152,7 +152,7 @@ function cdstuhueLiveStatsScript_(){
   // is serialized; never reflect a URL callback parameter into JavaScript.
   let payload;
   try{
-    const cache=CacheService.getScriptCache(),key='CDSTUHUE_LIVE_STATS_V1';
+    const cache=CacheService.getScriptCache(),key='CDSTUHUE_LIVE_STATS_V4';
     const cached=cache.get(key);
     if(cached){return ContentService.createTextOutput(
       'cdstuhueStatsReceive('+cached+');')
@@ -211,6 +211,7 @@ function doGet(e){
     const kind=String((e&&e.parameter&&e.parameter.kind)||'qa');
     if(kind==='presence')return cdstuhuePresenceScript_(e);
     if(kind==='stats-live')return cdstuhueLiveStatsScript_();
+    if(kind==='report-v4-capability')return ContentService.createTextOutput(JSON.stringify(cdsReportV4Capability_())).setMimeType(ContentService.MimeType.JSON);
     if(kind==='qa-live')return cdstuhueLiveQAScript_();
     if(kind==='menu-live')return cdstuhueLiveMenuScript_();
     const payload=kind==='finance'?buildFinanceFeed_():kind==='qa'?buildPublicFeed_():kind==='intake-status'?questionIntakeStatus_():kind==='stats'?buildStatsFeed_():kind==='menu'?buildMenuFeed_():{schema:1,error:'Unknown public feed type'};
@@ -480,6 +481,8 @@ function buildStatsFeed_(){
   const policy=hub.getSheetByName('DUYET_WEBSITE');
   const sources=hub.getSheetByName('NGUON_4_FILE');
   if(!policy||!sources)throw new Error('Missing reporting hub configuration');
+  const registryV4=sources.getRange(2,1,4,8).getDisplayValues();
+  if(registryV4.some(r=>String(r[0]).trim()==='TTHC'))return cdsReportV4Feed_(hub,registryV4);
   const gates={};
   const approvedScopes={};
   let lastApprovedDate='';
@@ -966,4 +969,68 @@ function buildMenuFeed_(){
        (setting==='HIỆN'||setting==='ẨN'))visible[id]=setting==='HIỆN';
   });
   return {schema:1,visible};
+}
+
+/* V4: public aggregate contract. No private identifiers, organization
+ * rankings, bank account numbers, or arbitrary source properties. */
+function cdsReportV4Hash_(value){
+ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value))
+  .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function cdsReportV4RegistryHash_(rows){
+ return cdsReportV4Hash_(JSON.stringify(rows.map(r=>[0,2,3,4,5].map(i=>String(r[i]||'')).slice()).sort((a,b)=>a[0].localeCompare(b[0]))));
+}
+function cdsReportV4Public_(raw){
+ const whole=v=>{if(!Number.isSafeInteger(v)||v<0)throw Error('V4 invalid count');return v;};
+ const fields=(o,keys)=>Object.fromEntries(keys.map(k=>[k,whole(o[k])]));
+ const date=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v)throw Error('V4 invalid date');return v;};
+ const names={'1.014534':'Chuyển sinh hoạt Đảng chính thức','2.002816':'Lấy ý kiến nhận xét của chi ủy, chi bộ đối với đảng viên thực hiện nhiệm vụ nơi cư trú','2.002815':'Chuyển sinh hoạt Đảng tạm thời'};
+ if(raw.schema!==1||raw.public!==true||raw.reviewed!==true||raw.reportType!=='owner-approved-v4'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(raw.reportingPeriod))throw Error('V4 invalid approval');
+ const asOf=date(raw.asOf),period=raw.reportingPeriod;
+ if(period>asOf.slice(0,7))throw Error('V4 future period');
+ const tf=['inProgress','rejected','completed','onTimeReported','lateReported'];
+ const t=fields(raw.tthc,tf),seen=new Set();
+ if(!Array.isArray(raw.tthc.procedures)||raw.tthc.procedures.length<1||raw.tthc.procedures.length>Object.keys(names).length)throw Error('V4 procedure scope');
+ t.procedures=raw.tthc.procedures.map(x=>{
+  if(!Object.prototype.hasOwnProperty.call(names,x.code)||seen.has(x.code))throw Error('V4 unknown/duplicate procedure; review public scope');
+  seen.add(x.code);return {code:x.code,name:names[x.code],...fields(x,tf)};
+ });
+ for(const key of tf)if(t.procedures.reduce((n,r)=>n+r[key],0)!==t[key])throw Error('V4 TTHC totals mismatch');
+ t.period='Kỳ xác nhận '+period;
+ t.caution='Chỉ tiêu đúng hạn lấy theo báo cáo nguồn; không đồng nhất với số hồ sơ đã hoàn thành đúng hạn.';
+ const b=fields(raw.bank,['totalOrganizations','configured','notConfigured']);
+ if(!b.totalOrganizations||b.configured+b.notConfigured!==b.totalOrganizations)throw Error('V4 bank mismatch');
+ b.configuredPercent=100*b.configured/b.totalOrganizations;
+ b.scope='Cơ quan/tổ chức (không phải tài khoản cá nhân)';
+ b.caution='Không công khai số tài khoản hoặc dữ liệu cá nhân.';
+ const c=fields(raw.payment.city,['totalMembers','officialMembers','temporaryMembers','exemptMembers','awaitingCorrection','awaitingPayment','paidCases','noRecord','paidAmountVnd']);
+ c.rateDenominator=c.officialMembers+c.temporaryMembers-c.exemptMembers;
+ if(c.rateDenominator<=0||c.officialMembers>c.totalMembers||c.noRecord>c.totalMembers||c.paidCases>c.totalMembers+c.temporaryMembers)throw Error('V4 payment counts invalid');
+ c.reportedRatePercent=100*c.paidCases/c.rateDenominator;
+ const u=fields(raw.payment.subunits,['count','totalMembers','paidCases','paidAmountVnd','overHundredPercentRows']);
+ if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers||c.paidAmountVnd<u.paidAmountVnd)throw Error('V4 city/unit mismatch');
+ return {schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',asOf,reportingPeriod:period,
+  note:'Báo cáo tổng hợp đã được chủ sở hữu xác nhận chuyển nguồn. Giữ riêng số liệu thành phố và 46 đơn vị.',
+  tthc:t,bank:b,payment:{sourceDate:period,periodLabel:'Kỳ '+period,city:c,subunits:u,
+   caution:'Chỉ có tổng tiền đã nộp; không suy ra tổng tiền phải nộp. Không công khai xếp hạng đơn vị.'}};
+}
+
+
+function cdsReportV4Capability_(){
+ const id=PropertiesService.getScriptProperties().getProperty('CDSTUHUE_STATS_HUB_ID');
+ if(!id||!SpreadsheetApp.openById(id).getSheetByName('NGUON_4_FILE'))return {schema:1,reportV4:false};
+ return {schema:1,reportV4:true,hubFingerprint:cdsReportV4Hash_(id)};
+}
+function cdsReportV4Feed_(hub,registryRows){
+ const keys=registryRows.map(r=>String(r[0]).trim()).sort().join(',');
+ if(keys!=='NGAN_HANG,THU_NOP,THU_NOP_CITY,TTHC')throw Error('Invalid V4 registry');
+ const sh=hub.getSheetByName('BAO_CAO_V4_DUYET');
+ if(!sh)throw Error('V4 missing approved aggregate snapshot');
+ const v=sh.getRange(1,1,2,4).getValues(),meta=v[0],raw=String(v[1][0]);
+ if(meta[0]!=='CDSTUHUE_REPORT_V4'||meta[1]!=='APPROVED_AGGREGATES_ONLY'||meta[2]!==cdsReportV4RegistryHash_(registryRows)||
+    v[1][1]!==cdsReportV4Hash_(raw)||raw.length>20000)throw Error('V4 snapshot not approved or out of sync');
+ const report=cdsReportV4Public_(JSON.parse(raw));
+ if(report.reportingPeriod!==String(meta[3]))throw Error('V4 approval period mismatch');
+ return {schema:1,public:true,reviewed:true,period:report.reportingPeriod,approvedDate:report.asOf,
+  generatedAt:new Date().toISOString(),modules:{},currentReport:report};
 }

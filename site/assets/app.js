@@ -146,7 +146,7 @@ async function loadDataCore(){
  };
  const reportTask=read('data/current-report.json').then(payload=>{
    if(payload?.schema===1&&payload?.public===true&&payload?.tthc&&payload?.bank&&payload?.payment){
-    state.report=payload;updateGlobal();if(state.view==='overview')render();
+    if(!state.report?.reviewed||payload.asOf>state.report.asOf){state.report=payload;updateGlobal();if(state.view==='overview')render();}
    }
  });
  const menuTask=read('data/menu.json').then(payload=>{
@@ -282,6 +282,10 @@ function applyLiveStats(data){
  }else{
   if(data.public!==true||data.reviewed!==true||!data.modules||
      typeof data.modules!=='object'||Array.isArray(data.modules))return false;
+  const report=data.currentReport;
+  if(report?.schema===1&&report.public===true&&report.reviewed===true&&report.reportType==='owner-approved-v4'&&Array.isArray(report.tthc?.procedures)&&report.bank&&report.payment?.city&&report.payment?.subunits){
+   if(!state.report||report.asOf>=state.report.asOf){state.report=report;updateGlobal();if(state.view==='overview')render();}
+  }
   const ranked=data.modules.ranking?.records;
   if(ranked!==undefined&&(!Array.isArray(ranked)||ranked.length>46))return false;
   const oldDate=state.stats?.modules?.payment?.sourceSnapshot||'';
@@ -823,9 +827,9 @@ function currentReportOverview(){
  const t=r.tthc,b=r.bank,p=r.payment,city=p.city;
  const rows=t.procedures.map(x=>'<tr><th scope="row">'+E(x.name)+'</th><td>'+fmt(x.inProgress)+'</td><td>'+fmt(x.rejected)+'</td><td>'+fmt(x.completed)+'</td></tr>').join('');
  return '<div class="cds-report" id="currentReport">'+
-  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · 01/12/2026</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>Số liệu cấp thành phố và tình trạng TTHC từ 4 báo cáo Excel mới; không dùng chỉ tiêu tài khoản cá nhân chưa khai báo.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
+  '<div class="cds-report-heading"><div><span class="cds-report-tag">SỐ LIỆU MỚI · '+E(r.asOf.split('-').reverse().join('/'))+'</span><h2>Tổng hợp hoạt động nghiệp vụ</h2><p>Số liệu cấp thành phố và tình trạng TTHC từ 4 báo cáo Excel mới; không dùng chỉ tiêu tài khoản cá nhân chưa khai báo.</p></div><span class="cds-report-date">Cập nhật '+E(r.asOf.split('-').reverse().join('/'))+'</span></div>'+
   '<div class="cds-report-kpis">'+
-   card('TTHC đang xử lý',fmt(t.inProgress),'03 loại thủ tục trong báo cáo')+
+   card('TTHC đang xử lý',fmt(t.inProgress),fmt(t.procedures.length)+' loại thủ tục trong báo cáo')+
    card('TTHC xử lý xong',fmt(t.completed),'Không tính hồ sơ đang xử lý')+
    card('Cơ quan có tài khoản ngân hàng',fmt(b.configured)+' / '+fmt(b.totalOrganizations),b.configuredPercent.toFixed(2).replace('.',',')+'% đã cấu hình')+
    card('Hồ sơ đảng phí đã nộp',fmt(city.paidCases),city.reportedRatePercent.toFixed(2).replace('.',',')+'% theo công thức báo cáo')+
@@ -833,7 +837,7 @@ function currentReportOverview(){
   '<div class="cds-report-grid">'+
     '<section class="cds-report-panel cds-report-wide"><div class="cds-report-panel-head"><div><span>THỦ TỤC HÀNH CHÍNH</span><h3>Tình trạng xử lý hồ sơ</h3><p>'+E(t.period)+'</p></div><span class="cds-report-note">'+fmt(t.rejected)+' đã từ chối</span></div>'+
       '<div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th scope="col">Thủ tục</th><th scope="col">Đang xử lý</th><th scope="col">Đã từ chối</th><th scope="col">Đã xử lý xong</th></tr></thead><tbody>'+rows+'<tr class="cds-report-total"><th scope="row">Tổng cộng</th><td>'+fmt(t.inProgress)+'</td><td>'+fmt(t.rejected)+'</td><td>'+fmt(t.completed)+'</td></tr></tbody></table></div>'+
-      '<p class="cds-report-footnote">Theo file: '+fmt(t.onTimeReported)+' hồ sơ được xếp “xử lý đúng hạn”, '+fmt(t.lateReported)+' trễ hạn. Chỉ tiêu “đúng hạn” trong nguồn bao gồm cả hồ sơ đang xử lý, không đồng nghĩa số hồ sơ đã hoàn thành.</p></section>'+
+      '<p class="cds-report-footnote">Theo file: '+fmt(t.onTimeReported)+' hồ sơ được xếp “xử lý đúng hạn”, '+fmt(t.lateReported)+' trễ hạn. Chỉ tiêu “đúng hạn” lấy theo báo cáo nguồn, không đồng nghĩa số hồ sơ đã hoàn thành đúng hạn.</p></section>'+
     '<section class="cds-report-panel"><div class="cds-report-panel-head"><div><span>TÀI KHOẢN NGÂN HÀNG</span><h3>Trạng thái cấp cơ quan</h3></div></div>'+
        '<div class="cds-report-bank"><div class="cds-report-bank-track"><i style="width:'+Number(b.configuredPercent).toFixed(2)+'%"></i></div><div class="cds-report-bank-row"><span>Đã có tài khoản</span><b>'+fmt(b.configured)+'</b></div><div class="cds-report-bank-row"><span>Chưa có tài khoản</span><b>'+fmt(b.notConfigured)+'</b></div><div class="cds-report-bank-row cds-report-bank-total"><span>Tổng cơ quan</span><b>'+fmt(b.totalOrganizations)+'</b></div></div>'+
        '<p class="cds-report-footnote">Đây là tình trạng của <b>cơ quan, tổ chức</b>, không phải tài khoản cá nhân. Không công khai số tài khoản ngân hàng.</p></section>'+
