@@ -435,7 +435,7 @@ function cdstuhueStageExcel4() {
     completed=true;
     console.log('Staged four validated Excel sources for owner review (no public writes).');
     return {mode:output.mode,imported:false,reconciled:true,
-      stagedFolderId:output.stagedFolderId,
+      stagedFolderId:output.stagedFolderId,warnings:output.warnings||[],
       sources:Object.fromEntries(keys.map(k=>[k,output.sources[k].summary]))};
   }finally{
     if(created&&!completed){
