@@ -73,3 +73,20 @@ Mở **trực tiếp URL `/exec` của Web App `CDSTUHUE_ADMIN_PRIVATE`** đã l
 - Để sử dụng bản vá trên nút **Kiểm tra 4 Excel / Tạo bản nháp**, phải cập nhật toàn bộ `apps-script/admin-portal/AdminPortal.gs` trong **dự án Google Apps Script quản trị riêng đang chạy**. Lưu và thực hiện **Deploy → Manage deployments → Edit → New version → Deploy**. GitHub Actions thành công **không** tự cập nhật Web App quản trị.
 - Sau khi triển khai, bấm **1. Kiểm tra 4 Excel** trước; chỉ khi báo cáo hợp lệ mới bấm **2. Tạo bản nháp**. Không tự động chuyển nguồn hoặc thay trạng thái duyệt. Giữ nguyên các Script Properties hiện tại và không chạy lại bootstrap.
 - Tạo bản nháp có nhiều dòng có thể chịu hạn mức thực thi Apps Script; nếu báo lỗi thời gian chạy, xử lý theo quy trình chia phiên có trạng thái thay vì bỏ kiểm tra dữ liệu. Không chuyển nháp thiếu dòng thành nguồn chính thức.
+
+### Điều chỉnh bộ Excel tháng 11/2026 – TTHC thay thế CHUA_KHAI (01/12/2026)
+
+Bộ Excel mới trong thư mục nhận là: (1) thu nộp 46 Đảng bộ, (2) tổng thu nộp cấp thành phố, (3) tình trạng tài khoản ngân hàng **cấp cơ quan**, (4) báo cáo tình trạng xử lý TTHC. **Không yêu cầu file đảng viên chưa khai báo**. Bản Admin cũ sẽ báo `Sai mẫu Excel: Bao_cao_tinh_trang_xu_ly_TTHC_11.2026-12.2026.xlsx`.
+
+Mã cập nhật `AdminPortal.gs` hiện nhận diện hàng tiêu đề TTHC, đối chiếu 3 thủ tục và dòng Tổng cộng, kiểm tra các số **985 đang xử lý / 1.583 từ chối / 34.386 xử lý xong / 35.371 ghi đúng hạn / 0 trễ hạn**. Khi tạo nháp, mã chỉ lưu tên/mã thủ tục và số liệu tổng hợp, không sao chép thông tin cá nhân. Sai tổng sẽ bị từ chối. Hai nguồn thu nộp 46 đơn vị và cấp thành phố được giữ riêng khi có chênh lệch, không tự cộng và không tự sửa.
+
+**Cập nhật trên chính Web App Admin đang dùng:**
+
+1. Mở dự án Apps Script riêng tư `CDSTUHUE_ADMIN_PRIVATE`, sao lưu nội dung `Code.gs` và `Admin.html` hiện hành.
+2. Thay mã `Code.gs` bằng toàn bộ `apps-script/admin-portal/AdminPortal.gs` mới. Không dán thêm `ExcelIntake.gs` vào dự án này vì các hàm nhập đã được tích hợp.
+3. Thay `Admin.html` bằng `apps-script/admin-portal/Admin.html` mới.
+4. **Không chạy lại** `cdsAdminBootstrap`, không thay Script Properties hoặc mật khẩu, giữ nguyên quyền **Only myself**, Advanced Drive API v3.
+5. **Deploy → Manage deployments → Edit → New version → Deploy**. Link `/exec` quản trị không đổi. Tải lại trang và đăng nhập.
+6. Nhấn **1. Kiểm tra 4 Excel**. Nếu đạt, có thể dùng **2. Tạo bản nháp** và duyệt bản nháp. Chỉ duyệt nháp **không** thay nguồn chính thức hay công bố thông tin.
+
+**Chốt an toàn:** Với bộ có nguồn `TTHC` mới, nút **3. Chuyển nguồn chính thức** cố ý bị vô hiệu hóa, vì bộ xuất bản `Code.gs`/STATS HUB cũ vẫn đọc mã `CHUA_KHAI`. Không đổi thủ công mã `TTHC` thành `CHUA_KHAI` hoặc sửa `NGUON_4_FILE`. Cần nâng cấp toàn bộ tuyến publisher/source registry trước khi cho chuyển chính thức. Website công khai hiện có bản tổng hợp Excel 01/12 độc lập; việc kiểm tra/duyệt nháp mới chưa tự sửa bản web này.
