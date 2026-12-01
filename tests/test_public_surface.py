@@ -1139,8 +1139,9 @@ class PublicSurfaceTests(unittest.TestCase):
         app=(SITE/"assets/app.js").read_text(encoding="utf-8")
         history=json.loads((SITE/"data/payment-history.json").read_text(encoding="utf-8"))
         archive=json.loads((SITE/"data/payment-history/2026-10.json").read_text(encoding="utf-8"))
-        self.assertEqual(history["months"][0]["period"],"2026-10")
-        self.assertEqual(history["months"][0]["closed"],True)
+        oct_rows=[row for row in history["months"] if row["period"]=="2026-10"]
+        self.assertEqual(len(oct_rows),1)
+        self.assertTrue(oct_rows[0]["closed"])
         self.assertTrue(archive["reviewed"] and archive["public"] and archive["closed"])
         self.assertEqual(len(archive["modules"]["ranking"]["records"]),46)
         self.assertIn(r'/^20\d{2}-(0[1-9]|1[0-2])$/.test(x.period)',app)
