@@ -1015,7 +1015,7 @@ function cdsReportV4Public_(raw){
  if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers||c.paidAmountVnd<u.paidAmountVnd)throw Error('V4 city/unit mismatch');
  return {schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',asOf,reportingPeriod:period,
   note:'Báo cáo tổng hợp đã được chủ sở hữu xác nhận chuyển nguồn. Giữ riêng số liệu thành phố và 46 đơn vị.',
-  tthc:t,bank:b,payment:{sourceDate:period,periodLabel:'Kỳ '+period,city:c,subunits:u,
+  tthc:t,bank:b,payment:{sourceDate:asOf,periodLabel:'Kỳ '+period+' · Xuất '+asOf.split('-').reverse().join('/'),city:c,subunits:u,
    caution:'Chỉ có tổng tiền đã nộp; không suy ra tổng tiền phải nộp. Không công khai xếp hạng đơn vị.'}};
 }
 

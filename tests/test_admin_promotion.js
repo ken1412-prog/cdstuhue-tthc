@@ -152,7 +152,7 @@ summary.THU_NOP={...core,rows:46,members:pu.totalMembers,paidCases:pu.paidCases,
 summary.THU_NOP_CITY={...core,rows:1,members:pc.totalMembers,official:pc.officialMembers,temporary:pc.temporaryMembers,exempt:pc.exemptMembers,adjustment:pc.awaitingCorrection,awaitingPayment:pc.awaitingPayment,paidCases:pc.paidCases,noRecord:pc.noRecord,paidAmount:pc.paidAmountVnd};
 summary.TTHC={rows:pt.procedures.length,inProgress:pt.inProgress,rejected:pt.rejected,completed:pt.completed,onTimeReported:pt.onTimeReported,lateReported:pt.lateReported,procedures:pt.procedures.map(x=>({code:x.code,name:x.name,progress:x.inProgress,rejected:x.rejected,completed:x.completed,onTime:x.onTimeReported,late:x.lateReported}))};
 summary.NGAN_HANG={rows:pb.totalOrganizations,registered:pb.configured,notRegistered:pb.notConfigured};
-v4keys.forEach((k,i)=>{stage.cells[i+1]=[k,k,ids[i],tabs[i],summary[k].rows,'2026-11-30',filenames[i],'ĐÃ DUYỆT',''];});
+v4keys.forEach((k,i)=>{stage.cells[i+1]=[k,k,ids[i],tabs[i],summary[k].rows,'2026-12-01',filenames[i],'ĐÃ DUYỆT',''];});
 context.Utilities.formatDate=(_,__,format)=>format==='yyyy-MM'?'2026-12':'2026-12-01';
 context.Utilities.DigestAlgorithm={SHA_256:'sha'};
 context.Utilities.computeDigest=(_,s)=>Array.from(require('node:crypto').createHash('sha256').update(s).digest());
@@ -168,7 +168,8 @@ values.set('CDSTUHUE_PENDING_STAGE_JSON',JSON.stringify(pending));
 assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-11'),/Publisher V4/);
 assert.equal(JSON.stringify(registry.cells),oldRegistry);
 context.cdsAdminV4PublisherReady_=()=>true;
-assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2026-10'),/Xác nhận sai/);
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','DUYET 2027-01'),/sau tháng xuất/);
+assert.throws(()=>context.cdsAdminPromoteStaged('VALID','INCORRECT'),/Xác nhận sai/);
 // Fault injection: writing the new source registry fails after the marker
 // was set PENDING. Existing active sources and stage status are restored.
 const originalRange=registry.getRange;let failOnce=true;
@@ -185,6 +186,11 @@ assert.equal(JSON.stringify(overview.cells),oldLegacy);
 assert.equal(JSON.stringify(ranking.cells),oldRank);
 const published=JSON.parse(sheets.BAO_CAO_V4_DUYET.cells[1][0]);
 assert.equal(published.tthc.completed,34386);
+assert.equal(published.reportingPeriod,'2026-11');
+assert.equal(published.asOf,'2026-12-01');
+assert.equal(published.payment.sourceDate,'2026-12-01');
+assert(registry.cells.slice(1,5).every(r=>r[5]==='2026-11'));
+assert(stage.cells.slice(1,5).every(r=>r[5]==='2026-12-01'));
 assert.equal(published.payment.city.paidAmountVnd,3945194000);
 assert.equal(published.payment.subunits.paidAmountVnd,3944939000);
 assert.equal(published.payment.city.required,undefined);

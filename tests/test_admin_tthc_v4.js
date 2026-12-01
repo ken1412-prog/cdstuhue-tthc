@@ -71,3 +71,7 @@ for(const file of ['apps-script/Code.gs','apps-script/CDSTUHUE_DEPLOY_SINGLE.gs'
  meta[0][1]='APPROVED_AGGREGATES_ONLY';meta[1][0]+=' ';assert.throws(()=>pub.cdsReportV4Feed_(hub,registry),/not approved/);
 }
 console.log('V4 public aggregate contract and fail-closed publisher PASS');
+
+assert.equal(ctx.cdsAdminV4DefaultPeriod_('2026-12-01'),'2026-11');
+assert.equal(ctx.cdsAdminV4DefaultPeriod_('2027-01-01'),'2026-12');
+assert.equal(ctx.cdsAdminV4DefaultPeriod_('2026-12-15'),'2026-12');

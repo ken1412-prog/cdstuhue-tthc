@@ -139,6 +139,22 @@ function cdsAdminValidateReportDate_(date){
    throw Error('Ngày nguồn không tồn tại trên lịch');
  return iso;
 }
+// Export date and reporting month are separate. First-of-month exports
+// suggest the preceding month, but the owner explicitly chooses the period.
+function cdsAdminV4DefaultPeriod_(exportDate){
+ const d=cdsAdminValidateReportDate_(exportDate);
+ if(d.slice(8)!=='01')return d.slice(0,7);
+ const y=Number(d.slice(0,4)),m=Number(d.slice(5,7));
+ return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0');
+}
+function cdsAdminV4SelectedPeriod_(confirmation,exportDate,livePeriod){
+ const m=String(confirmation||'').trim().match(/^DUYET (20\d{2}-(?:0[1-9]|1[0-2]))$/);
+ if(!m)throw Error('Xác nhận sai. Chọn kỳ báo cáo và nhập DUYET YYYY-MM');
+ const date=cdsAdminValidateReportDate_(exportDate);
+ if(m[1]>date.slice(0,7))throw Error('Kỳ báo cáo không được sau tháng xuất Excel');
+ cdsAdminGuardMonth_(m[1],livePeriod);
+ return m[1];
+}
 function cdsAdminGetSnapshot(token){
  const hub=cdsAdminHub_(token);
  const menu=hub.getSheetByName('QUAN_TRI_DANH_MUC'),
@@ -161,13 +177,14 @@ function cdsAdminGetSnapshot(token){
     status:String(r[7]||'').slice(0,50)})):[];
  const qaId=cdsAdminProps_().getProperty('CDSTUHUE_QA_SHEET_ID')||'';
  const current=hub.getSheetByName('NGUON_4_FILE');
- const live=current?current.getRange(2,1,4,4).getDisplayValues():[];
+ const live=current?current.getRange(2,1,4,8).getDisplayValues():[];
  const stageRows=staging?staging.getRange(2,1,4,9).getDisplayValues():[];
- const period=staged.length===4?String(staged[0].snapshot||'').slice(0,7):'';
+ const exportDate=staged.length===4?String(staged[0].snapshot||''):'';
+ const exportMonth=exportDate.slice(0,7);
  const currentPeriod=cdsAdminCurrentMonth_();
  const stageKeys=cdsAdminStageKeys_(stageRows),v4=stageKeys.includes('TTHC');
  const complete=stageKeys.every(k=>staged.some(r=>r.code===k&&
-   r.status==='ĐÃ DUYỆT'&&r.snapshot.slice(0,7)===period));
+   r.status==='ĐÃ DUYỆT'&&(v4?r.snapshot===exportDate:r.snapshot.slice(0,7)===exportMonth)));
  const alreadyLive=stageKeys.every(k=>{
    const row=stageRows.find(r=>r[0]===k),active=live.find(r=>r[0]===k);
    return row&&active&&row[2]===active[2]&&row[3]===active[3];
@@ -183,11 +200,15 @@ function cdsAdminGetSnapshot(token){
    }
  }catch(error){console.warn('Cannot read optional pre-promotion warning');}
  const suggestedSnapshot=cdsAdminSuggestedStageDate_(stageRows);
- const publisherReady=!v4||(complete&&!alreadyLive&&cdsAdminV4PublisherReady_());
- const promotion={period,currentPeriod,warning:pendingWarning,v4,
-  reason:v4&&!publisherReady?'Publisher V4 chưa sẵn sàng hoặc chưa đủ 4 nguồn duyệt. Kiểm tra triển khai Web App công khai; chưa chuyển nguồn.':'',
-  ready:!!(publisherReady&&complete&&/^20\d{2}-(0[1-9]|1[0-2])$/.test(period)&&
-     period<=currentPeriod&&!alreadyLive),
+ const activePeriod=String(live.find(r=>r[0]==='THU_NOP')?.[5]||'').slice(0,7);
+ let period=exportMonth,validDate=false;
+ if(v4&&complete){try{cdsAdminValidateReportDate_(exportDate);validDate=true;period=cdsAdminV4DefaultPeriod_(exportDate);if(activePeriod>period&&activePeriod<=exportMonth)period=activePeriod;}catch(e){}}
+ const publisherStatus=v4&&complete&&!alreadyLive?cdsAdminV4PublisherStatus_():{ready:!v4,reason:''};
+ const eligible=complete&&!alreadyLive&&/^20\d{2}-(0[1-9]|1[0-2])$/.test(period)&&period<=currentPeriod&&(!v4||validDate);
+ const promotion={period,currentPeriod,warning:pendingWarning,v4,exportDate,exportMonth,activePeriod,
+  canChoosePeriod:!!(v4&&eligible),publisherReady:publisherStatus.ready,
+  reason:!complete?'Chưa đủ 4 nguồn đã duyệt.':v4&&!validDate?'Ngày xuất Excel chưa hợp lệ.':v4&&!publisherStatus.ready?publisherStatus.reason:'',
+  ready:!!(publisherStatus.ready&&eligible),
    completed:!!alreadyLive};
  return {nav,modules,staged,promotion,suggestedSnapshot,serverTime:new Date().toISOString(),
    links:{hub:hub.getUrl(),
@@ -301,7 +322,8 @@ function cdsAdminApproveStagedBatch(token,reportDate){
    const activeRegistry=hub.getSheetByName('NGUON_4_FILE');
    const liveRows=activeRegistry?activeRegistry.getRange(2,1,4,8).getDisplayValues():[];
    const oldPayment=liveRows.find(r=>r[0]==='THU_NOP');
-   cdsAdminGuardMonth_(date.slice(0,7),String(oldPayment?.[5]||'').slice(0,7));
+   if(!keys.includes('TTHC'))cdsAdminGuardMonth_(date.slice(0,7),String(oldPayment?.[5]||'').slice(0,7));
+   else if(date>Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd'))throw Error('Ngày xuất Excel không được nằm trong tương lai');
    const pendingRaw=cdsAdminProps_().getProperty('CDSTUHUE_PENDING_STAGE_JSON');
    if(!pendingRaw)throw Error('Không có bản kiểm tra Excel đang chờ. Cần tạo nháp lại.');
    let pending;
@@ -333,7 +355,7 @@ function cdsAdminApproveStagedBatch(token,reportDate){
    try{cdsAdminAudit_(hub,'DUYỆT NHÁP 4 NGUỒN (CHƯA CHUYỂN)',date,'CHỜ DUYỆT','ĐÃ DUYỆT');}
    catch(e){console.warn('Đã duyệt nháp nhưng nhật ký quản trị bị lỗi');}
    return {ok:true,approved:4,date,
-     info:'Đã xác nhận kỳ '+date+' và duyệt đủ 4 bản nháp. Nguồn chính thức vẫn giữ nguyên. Tiếp tục bước 3 để chuyển nguồn.'};
+     info:'Đã xác nhận ngày xuất '+date+' và duyệt đủ 4 bản nháp. Nguồn chính thức vẫn giữ nguyên. Chọn kỳ báo cáo tại bước 3 để chuyển nguồn.'};
  }finally{lock.releaseLock();}
 }
 
@@ -432,13 +454,22 @@ function cdsAdminPromoteStaged(token,confirmation,acceptMissingDrift){
       sources[key]={id,tab,name:String(row[6]||'').trim()};
       summaries[key]=summary;
     });
-    const period=snapshots.THU_NOP.slice(0,7);
-    if(keys.some(key=>snapshots[key].slice(0,7)!==period))
-      throw Error('Bốn nguồn không thuộc cùng kỳ; chưa chuyển');
-    const oldPayment=active.find(r=>String(r[0]).trim()==='THU_NOP');
-    cdsAdminGuardMonth_(period,String(oldPayment?.[5]||'').slice(0,7));
-    if(typeof confirmation!=='string'||confirmation.trim()!=='DUYET '+period)
-      throw Error('Xác nhận sai. Hãy nhập chính xác DUYET '+period);
+    const exportDate=snapshots.THU_NOP,exportMonth=exportDate.slice(0,7);
+    if(keys.some(key=>v4?snapshots[key]!==exportDate:snapshots[key].slice(0,7)!==exportMonth))
+      throw Error('Bốn nguồn không cùng ngày xuất/kỳ xác nhận; chưa chuyển');
+    const oldPayment=registry.getRange(2,1,4,8).getDisplayValues().find(r=>String(r[0]).trim()==='THU_NOP');
+    const livePeriod=String(oldPayment?.[5]||'').slice(0,7);
+    let period=exportMonth;
+    if(v4){
+      const expectedDate=cdsAdminSuggestedStageDate_(rows);
+      if(expectedDate&&exportDate!==expectedDate)throw Error('Ngày xuất khác tên hai file thu nộp');
+      if(exportDate>Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd'))throw Error('Ngày xuất Excel nằm trong tương lai');
+      period=cdsAdminV4SelectedPeriod_(confirmation,exportDate,livePeriod);
+    }else{
+      cdsAdminGuardMonth_(period,livePeriod);
+      if(typeof confirmation!=='string'||confirmation.trim()!=='DUYET '+period)
+        throw Error('Xác nhận sai. Hãy nhập chính xác DUYET '+period);
+    }
     // Reject changed input files if the set is still available. For earlier
     // portal batches without a manifest, match four original filenames as a
     // provenance gate; never silently promote unrelated staging sheets.
@@ -1256,29 +1287,33 @@ function cdsReportV4Public_(raw){
  if(u.count!==46||u.overHundredPercentRows>46||c.totalMembers<u.totalMembers||c.paidAmountVnd<u.paidAmountVnd)throw Error('V4 city/unit mismatch');
  return {schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',asOf,reportingPeriod:period,
   note:'Báo cáo tổng hợp đã được chủ sở hữu xác nhận chuyển nguồn. Giữ riêng số liệu thành phố và 46 đơn vị.',
-  tthc:t,bank:b,payment:{sourceDate:period,periodLabel:'Kỳ '+period,city:c,subunits:u,
+  tthc:t,bank:b,payment:{sourceDate:asOf,periodLabel:'Kỳ '+period+' · Xuất '+asOf.split('-').reverse().join('/'),city:c,subunits:u,
    caution:'Chỉ có tổng tiền đã nộp; không suy ra tổng tiền phải nộp. Không công khai xếp hạng đơn vị.'}};
 }
 
 
 /* A live capability check prevents deploying Admin first and switching
  * sources while the old public publisher still requires CHUA_KHAI. */
-function cdsAdminV4PublisherReady_(){
+function cdsAdminV4PublisherStatus_(){
  try{
   const endpoint='https://script.google.com/macros/s/AKfycbzJuBo878if57IWHj1asmGqh4Kq-uVYidPlVYsbjiDZRsS34NhoSZ_1bhiOmS3Ub164/exec';
   const r=UrlFetchApp.fetch(endpoint+'?kind=report-v4-capability',{muteHttpExceptions:true,followRedirects:true});
-  if(r.getResponseCode()!==200)return false;
-  const cap=JSON.parse(r.getContentText());
-  return cap.schema===1&&cap.reportV4===true&&cap.hubFingerprint===cdsReportV4Hash_(cdsAdminProps_().getProperty('CDSTUHUE_STATS_HUB_ID'));
- }catch(e){return false;}
+  if(r.getResponseCode()!==200)return {ready:false,reason:'Đã duyệt đủ 4 nguồn. Publisher không phản hồi HTTP 200; kiểm tra Web App công khai.'};
+  let cap;try{cap=JSON.parse(r.getContentText());}catch(e){return {ready:false,reason:'Đã duyệt đủ 4 nguồn. Web App công khai không trả JSON; kiểm tra quyền truy cập.'};}
+  if(cap.error==='Unknown public feed type')return {ready:false,reason:'Đã duyệt đủ 4 nguồn. Web App công khai đang chạy mã cũ; triển khai phiên bản V4 trên URL cũ. Không cần duyệt lại.'};
+  if(cap.schema!==1||cap.reportV4!==true)return {ready:false,reason:'Đã duyệt đủ 4 nguồn. Publisher V4 chưa sẵn sàng; kiểm tra mã và quyền STATS HUB.'};
+  if(cap.hubFingerprint!==cdsReportV4Hash_(cdsAdminProps_().getProperty('CDSTUHUE_STATS_HUB_ID')))return {ready:false,reason:'Đã duyệt đủ 4 nguồn. Hai Web App không trỏ cùng STATS HUB; chưa chuyển.'};
+  return {ready:true,reason:''};
+ }catch(e){return {ready:false,reason:'Đã duyệt đủ 4 nguồn. Admin chưa gọi được Publisher; kiểm tra quyền UrlFetchApp và kết nối.'};}
 }
+function cdsAdminV4PublisherReady_(){return cdsAdminV4PublisherStatus_().ready;}
 function cdsAdminV4Promote_(hub,props,stage,registry,active,byKey,snapshots,summaries,sources,input,period){
  const s=summaries,city=s.THU_NOP_CITY,u=s.THU_NOP,t=s.TTHC,b=s.NGAN_HANG;
  if(city.schema!=='PAYMENT_STATUS_V4'||u.schema!=='PAYMENT_STATUS_V4'||city.requiredKnown!==false||u.requiredKnown!==false)
   throw Error('Bộ TTHC yêu cầu đúng hai mẫu thu nộp V4');
  if(!cdsAdminV4PublisherReady_())throw Error('Publisher V4 chưa được triển khai hoặc không cùng STATS HUB; chưa chuyển nguồn');
  const report=cdsReportV4Public_({schema:1,public:true,reviewed:true,reportType:'owner-approved-v4',
-  asOf:Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd'),reportingPeriod:period,
+  asOf:cdsAdminValidateReportDate_(snapshots.THU_NOP),reportingPeriod:period,
   tthc:{inProgress:t.inProgress,rejected:t.rejected,completed:t.completed,onTimeReported:t.onTimeReported,lateReported:t.lateReported,
    procedures:t.procedures.map(r=>({code:r.code,inProgress:r.progress,rejected:r.rejected,completed:r.completed,onTimeReported:r.onTime,lateReported:r.late}))},
   bank:{totalOrganizations:b.rows,configured:b.registered,notConfigured:b.notRegistered},
@@ -1290,7 +1325,7 @@ function cdsAdminV4Promote_(hub,props,stage,registry,active,byKey,snapshots,summ
  const existed=!!reportTab;
  const oldReport=existed?reportTab.getRange(1,1,20,4).getValues():null;
  const oldStatus=stage.getRange(2,8,4,1).getValues();
- const registryNew=CDS_ADMIN_SOURCE_KEYS_V4_.map(k=>[k,byKey[k][1],sources[k].id,sources[k].tab,s[k].rows,snapshots[k],'V4 - Đã đối chiếu 4 Excel','RIÊNG TƯ']);
+ const registryNew=CDS_ADMIN_SOURCE_KEYS_V4_.map(k=>[k,byKey[k][1],sources[k].id,sources[k].tab,s[k].rows,period,'V4 - Ngày xuất '+snapshots[k],'RIÊNG TƯ']);
  const backup=JSON.stringify({changedAt:new Date().toISOString(),registry:active,report:oldReport,stageStatus:oldStatus});
  if(backup.length>9000)throw Error('Bản sao cấu hình V4 vượt giới hạn an toàn');
  props.setProperty('CDSTUHUE_PREVIOUS_CONFIG_JSON',backup);
