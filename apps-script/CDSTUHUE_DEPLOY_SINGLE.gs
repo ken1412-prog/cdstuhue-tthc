@@ -972,8 +972,6 @@ function buildMenuFeed_(){
   return {schema:1,visible};
 }
 
-/* PRIVATE EXCEL INTAKE / OWNER APPROVAL */
-
 /**
  * CDSTUHUE: check four source Excel files: 46 units, city summary, unfiled, banking.
  * Requires Apps Script advanced Drive service v3 and private script property
@@ -1079,6 +1077,7 @@ function cdstuhueExcelIdentify_(sh) {
   const missing=cdstuhueExcelDescribe_(sh,'missing');
   if(missing.cols.unit&&(missing.cols.parent||missing.cols.code))
     return 'CHUA_KHAI';
+  if(cdstuhueTthcSchema_(sh))return 'TTHC';
   return '';
 }
 function cdstuhueExcelRead_(sh,desc,field) {
@@ -1094,6 +1093,7 @@ function cdstuhueExcelRead_(sh,desc,field) {
   return values;
 }
 function cdstuhueExcelValidate_(type,sh) {
+  if(type==='TTHC')return cdstuhueTthcValidate_(sh);
   const family=type==='THU_NOP'||type==='THU_NOP_CITY'?'payment':
     type==='CHUA_KHAI'?'missing':'banking';
   const desc=cdstuhueExcelDescribe_(sh,family),n=desc.rows;
@@ -1179,6 +1179,7 @@ function cdstuhueExcelValidate_(type,sh) {
  * Personal names are NOT copied into CHUA_KHAI_CHUAN (column C stays empty).
  */
 function cdstuhueNormalizeStagedSheet_(type,sh) {
+  if(type==='TTHC')return cdstuhueNormalizeTthcStagedSheet_(sh);
   const family=type==='THU_NOP'||type==='THU_NOP_CITY'?'payment':
     type==='CHUA_KHAI'?'missing':'banking';
   const desc=cdstuhueExcelDescribe_(sh,family);
@@ -1281,15 +1282,26 @@ function cdstuhuePreflightExcel4() {
       if(report.sources[type])throw Error('Trùng loại Excel: '+type);
       report.sources[type]={file:f.getName(),...cdstuhueExcelValidate_(type,matched[0].sh)};
     }
-    if(['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'].some(k=>!report.sources[k]))
-      throw Error('Cần đủ 46 đơn vị, tổng thành phố, chưa khai báo và ngân hàng');
+    const tthcBatch=!!report.sources.TTHC;
+    const requiredKeys=tthcBatch?['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG']:
+      ['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
+    if(requiredKeys.some(k=>!report.sources[k]))
+      throw Error('Chưa đủ 4 loại báo cáo Excel khác nhau, kiểm tra nguồn TTHC/ngân hàng/thu nộp');
     const detailed=report.sources.THU_NOP,city=report.sources.THU_NOP_CITY;
     if(city.members<detailed.members||city.required<detailed.required||
-       city.received!==detailed.received||city.notFiled<detailed.notFiled)
-      throw Error('Số tổng thành phố không khớp báo cáo 46 đơn vị; dừng nạp');
-    const missingWarning=cdstuhueMissingCountReconcile_(
-      city.notFiled,report.sources.CHUA_KHAI.rows);
-    report.warnings=missingWarning?[missingWarning]:[];
+      (tthcBatch?city.received<detailed.received:
+        city.received!==detailed.received||city.notFiled<detailed.notFiled))
+      throw Error('Dữ liệu cấp thành phố thấp hơn 46 đơn vị hoặc số liệu cũ không khớp');
+    if(tthcBatch){
+      const diff=city.received-detailed.received;
+      report.warnings=diff?['CẢNH BÁO: tiền đã nộp cấp thành phố chênh '+
+        diff+' đồng so với 46 đơn vị. Giữ riêng hai nguồn; không tự cộng hay làm tròn.']:[];
+      report.sourceSchema='TTHC_V4';
+    }else{
+      const warning=cdstuhueMissingCountReconcile_(city.notFiled,report.sources.CHUA_KHAI.rows);
+      report.warnings=warning?[warning]:[];
+      report.sourceSchema='LEGACY_V3';
+    }
     report.reconciled=true;
     console.log(JSON.stringify(report)); // Aggregate counts only. Never log person/account data.
     return report;
@@ -1357,15 +1369,25 @@ function cdstuhueStageExcel4() {
       DriveApp.getFileById(c.id).setName('CDSTUHUE STAGING '+obj.type+' '+label);
       output.sources[obj.type]={id:c.id,tab:targetTab,summary,sourceName:f.getName()};
     }
-    const keys=['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
-    if(keys.some(k=>!output.sources[k]))throw Error('Bộ bốn Excel thiếu một nguồn');
+    const tthcBatch=!!output.sources.TTHC;
+    const keys=tthcBatch?['THU_NOP','THU_NOP_CITY','TTHC','NGAN_HANG']:
+      ['THU_NOP','THU_NOP_CITY','CHUA_KHAI','NGAN_HANG'];
+    if(keys.some(k=>!output.sources[k]))throw Error('Bốn Excel thiếu loại báo cáo bắt buộc');
     const unit=output.sources.THU_NOP.summary,city=output.sources.THU_NOP_CITY.summary;
     if(city.members<unit.members||city.required<unit.required||
-       city.received!==unit.received||city.notFiled<unit.notFiled)
-      throw Error('Tổng thành phố và 46 Đảng bộ chưa đối chiếu khớp');
-    const missingWarning=cdstuhueMissingCountReconcile_(
-      city.notFiled,output.sources.CHUA_KHAI.summary.rows);
-    output.warnings=missingWarning?[missingWarning]:[];
+      (tthcBatch?city.received<unit.received:
+        city.received!==unit.received||city.notFiled<unit.notFiled))
+      throw Error('Tổng thành phố thấp hơn 46 đơn vị hoặc số liệu cũ không khớp');
+    if(tthcBatch){
+      const diff=city.received-unit.received;
+      output.warnings=diff?['CẢNH BÁO: tổng thành phố chênh '+
+        diff+' đồng so với 46 đơn vị; cần rà soát khi duyệt.']:[];
+      output.sourceSchema='TTHC_V4';
+    }else{
+      const warning=cdstuhueMissingCountReconcile_(city.notFiled,output.sources.CHUA_KHAI.summary.rows);
+      output.warnings=warning?[warning]:[];
+      output.sourceSchema='LEGACY_V3';
+    }
     output.reconciled=true;
     // Write a manifest ONLY to the private STATS HUB's staging tab.
     const hubId=props.getProperty('CDSTUHUE_STATS_HUB_ID');
@@ -1374,7 +1396,7 @@ function cdstuhueStageExcel4() {
     const tab=hub.getSheetByName('DU_LIEU_CHO_DUYET');
     if(!tab)throw Error('Không thấy tab DU_LIEU_CHO_DUYET trong STATS HUB');
     const names={THU_NOP:'Thu nộp 46 Đảng bộ',THU_NOP_CITY:'Tổng toàn thành phố',
-      CHUA_KHAI:'Chưa khai báo',NGAN_HANG:'Ngân hàng'};
+      CHUA_KHAI:'Chưa khai báo',TTHC:'Tình trạng xử lý TTHC',NGAN_HANG:'Ngân hàng'};
     const items=keys.map(k=>[k,names[k],output.sources[k].id,output.sources[k].tab,
       output.sources[k].summary.rows,'CHỜ XÁC NHẬN KỲ',output.sources[k].sourceName,
       'ĐẠT - CHỜ DUYỆT','Nháp riêng tư; chưa cập nhật NGUON_4_FILE']);
@@ -1589,4 +1611,75 @@ function cdstuhueStageExcelMenu() {
   SpreadsheetApp.getUi().alert(result.mode==='STAGED_AWAITING_REVIEW'?
     'Đã tạo bản nháp riêng tư. Mở STATS HUB / DU_LIEU_CHO_DUYET để kiểm tra và duyệt.':
     'Bộ bốn Excel không thay đổi so với lượt đã nạp.');
+}
+
+
+/** New TTHC fourth source (not the retired personal CHUA_KHAI list).
+ * Accept header rows moved within first 9 rows, and validate the total row.
+ * Expose aggregate procedure counts only, never account/person records.
+ */
+function cdstuhueTthcSchema_(sh){
+ const n=Math.min(sh.getLastRow(),9),cols=Math.min(sh.getLastColumn(),10);
+ if(n<5||cols<9)return null;
+ const grid=sh.getRange(1,1,n,cols).getDisplayValues();
+ const wanted={code:'ma tthc',name:'ten tthc',progress:'ho so dang xu ly',
+  rejected:'ho so da tu choi',completed:'ho so xu ly xong',
+  onTime:'xu ly dung han',late:'xu ly tre han'};
+ for(let i=0;i<grid.length;i++){
+  const labels=grid[i].map(cdstuhueExcelNormalize_);
+  if(Object.values(wanted).every(k=>labels.includes(k)))
+   return {header:i+1,cols:Object.fromEntries(
+    Object.entries(wanted).map(([key,alias])=>[key,labels.indexOf(alias)]))};
+ }
+ return null;
+}
+function cdstuhueTthcValidate_(sh){
+ const spec=cdstuhueTthcSchema_(sh);
+ if(!spec)throw Error('TTHC: không nhận diện được tiêu đề các trạng thái xử lý');
+ const data=sh.getRange(spec.header+1,1,
+  sh.getLastRow()-spec.header,Math.min(sh.getLastColumn(),10)).getValues();
+ const totals={progress:0,rejected:0,completed:0,onTime:0,late:0};
+ const procedures=[],codes=new Set(),cols=spec.cols;
+ let totalRow=null;
+ for(let i=0;i<data.length;i++){
+  const r=data[i],code=String(r[cols.code]||'').trim();
+  if(cdstuhueExcelNormalize_(r[0])==='tong cong'){
+   if(totalRow)throw Error('TTHC: nhiều dòng tổng cộng');
+   totalRow=Object.fromEntries(Object.keys(totals).map(k=>
+    [k,cdstuhueExcelInt_(r[cols[k]],'TTHC tổng '+k)]));
+   continue;
+  }
+  if(!/^\d+\.\d{6}$/.test(code))continue; // secondary header
+  if(codes.has(code))throw Error('TTHC: trùng mã thủ tục '+code);
+  codes.add(code);
+  const name=String(r[cols.name]||'').trim();
+  if(!name)throw Error('TTHC: thiếu tên thủ tục dòng '+(spec.header+i+1));
+  const item={code,name};
+  for(const key of Object.keys(totals)){
+   item[key]=cdstuhueExcelInt_(r[cols[key]],'TTHC '+key+' dòng '+(spec.header+i+1));
+   totals[key]+=item[key];
+  }
+  procedures.push(item);
+ }
+ if(!totalRow||procedures.length<1||procedures.length>30)
+  throw Error('TTHC: thiếu dữ liệu thủ tục hoặc dòng tổng cộng');
+ for(const key of Object.keys(totals))
+  if(totals[key]!==totalRow[key])throw Error('TTHC: tổng '+key+' không khớp');
+ return {rows:procedures.length,inProgress:totals.progress,rejected:totals.rejected,
+  completed:totals.completed,onTimeReported:totals.onTime,
+  lateReported:totals.late,procedures};
+}
+function cdstuhueNormalizeTthcStagedSheet_(sh){
+ const values=cdstuhueTthcValidate_(sh),book=sh.getParent(),tab='CDSTUHUE_CHUAN';
+ if(book.getSheetByName(tab))throw Error('TTHC: tên tab chuẩn hóa đã tồn tại');
+ const sheet=book.insertSheet(tab);
+ const heads=['STT','Mã TTHC','Tên TTHC','Hồ sơ đang xử lý','Hồ sơ đã từ chối',
+  'Hồ sơ xử lý xong','Xử lý đúng hạn','Tỷ lệ đúng hạn','Xử lý trễ hạn','Tỷ lệ trễ hạn'];
+ const lines=values.procedures.map((r,i)=>[i+1,r.code,r.name,r.progress,r.rejected,
+  r.completed,r.onTime,'',r.late,'']);
+ const total=['Tổng cộng','','',values.inProgress,values.rejected,values.completed,
+  values.onTimeReported,'',values.lateReported,''];
+ sheet.getRange(1,1,lines.length+2,10).setValues([heads,...lines,total]);
+ sheet.setFrozenRows(1);
+ return tab;
 }
