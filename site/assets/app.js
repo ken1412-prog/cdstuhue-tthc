@@ -150,7 +150,9 @@ async function loadDataCore(){
  };
  const reportTask=read('data/current-report.json').then(payload=>{
    if(payload?.schema===1&&payload?.public===true&&payload?.tthc&&payload?.bank&&payload?.payment){
+    state.reportUnitDetails=payload;
     if(!state.report?.reviewed||payload.asOf>state.report.asOf){state.report=payload;updateGlobal();if(REPORT_VIEWS.has(state.view))render();}
+    else if(payload.asOf===state.report.asOf&&REPORT_VIEWS.has(state.view))render();
    }
  });
  const menuTask=read('data/menu.json').then(payload=>{
@@ -823,6 +825,19 @@ function statsDashboard(){
  return '<div class="stats-grid stats-dashboard-grid">'+panels+'</div>';
 }
 function financeView(){return paymentMonthControls()+statsDashboard()}
+function reportUnitComparison(r,fmt,pct){
+ const c=r.payment.city,u=r.payment.subunits;
+ const staticReport=state.reportUnitDetails, su=staticReport?.payment?.subunits;
+ const matches=staticReport?.asOf===r.asOf&&staticReport?.reportingPeriod===r.reportingPeriod&&su&&['count','totalMembers','paidCases','overHundredPercentRows'].every(k=>su[k]===u[k]);
+ const rows=Array.isArray(u.records)?u.records:matches&&Array.isArray(su.records)?su.records:[];
+ const valid=rows.length===u.count&&new Set(rows.map(x=>x.name)).size===u.count&&rows.every(x=>typeof x.name==='string'&&Number.isInteger(x.totalMembers)&&Number.isInteger(x.paidCases)&&Number.isFinite(x.reportedRatePercent));
+ const summary=(label,v)=>'<div class="cds-unit-summary"><strong>'+E(label)+'</strong><div><span>Đảng viên</span><b>'+fmt(v.totalMembers)+'</b></div><div><span>Hồ sơ đã nộp</span><b>'+fmt(v.paidCases)+'</b></div></div>';
+ const list=valid?[...rows].sort((a,b)=>b.reportedRatePercent-a.reportedRatePercent||a.name.localeCompare(b.name,'vi')).map((x,i)=>{
+  const over=x.reportedRatePercent>100;
+  return '<li class="cds-unit-item"><div class="cds-unit-title"><span class="cds-unit-index">'+(i+1)+'</span><strong>'+E(x.name)+'</strong><b class="cds-unit-rate'+(over?' cds-unit-over':'')+'">'+pct(x.reportedRatePercent)+(over?' *':'')+'</b></div><div class="cds-unit-bar" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,x.reportedRatePercent))+'%"></i></div><div class="cds-unit-counts"><span>Đảng viên <b>'+fmt(x.totalMembers)+'</b></span><span>Đã nộp <b>'+fmt(x.paidCases)+'</b></span></div></li>';
+ }).join(''):'';
+ return '<section class="cds-report-panel cds-report-wide cds-unit-comparison"><h3>Đối chiếu cấp thành phố và '+fmt(u.count)+' đơn vị</h3><div class="cds-unit-summary-grid">'+summary('Cấp thành phố',c)+summary('Tổng '+fmt(u.count)+' đơn vị',u)+'</div><p class="cds-report-footnote">Giữ riêng hai cấp, không cộng chung.</p><div class="cds-unit-list-head"><h3>Chi tiết thu nộp theo đơn vị</h3><span>'+ (valid?fmt(rows.length)+'/'+fmt(u.count)+' đơn vị':'')+'</span></div><p class="cds-report-footnote cds-unit-list-note">'+E(r.payment.periodLabel||reportPeriodLabel(r))+' · Sắp theo tỷ lệ hồ sơ đã nộp từ cao xuống thấp.</p>'+(valid?'<ol class="cds-unit-list">'+list+'</ol>':'<p class="cds-report-footnote">Chưa có dữ liệu chi tiết cùng kỳ để hiển thị.</p>')+'<p class="cds-report-footnote">* '+fmt(u.overHundredPercentRows)+' đơn vị có tỷ lệ theo nguồn vượt 100%; giữ nguyên tỷ lệ báo cáo và cần đối chiếu, không tự điều chỉnh. Thanh tiến độ chỉ hiển thị tối đa 100%.</p></section>';
+}
 function currentReportOverview(){
  const r=state.report;
  if(!r)return '<section class="panel cds-report-loading"><h2>Đang tải báo cáo mới</h2><p>Trong lúc số liệu chưa sẵn sàng, bạn vẫn có thể tra cứu các câu hỏi đã duyệt.</p><button class="btn" data-view="qa-all">Mở kho hỏi – đáp →</button></section>';
@@ -856,7 +871,7 @@ function currentReportOverview(){
        '<div class="cds-report-bank-row"><span>Chưa phát sinh hồ sơ</span><b>'+fmt(city.noRecord)+'</b></div>'+
        '<p class="cds-report-footnote">Tỷ lệ '+city.reportedRatePercent.toFixed(2).replace('.',',')+'% lấy theo công thức trong báo cáo. Không cộng các trạng thái này như những nhóm loại trừ nhau.</p></section>'+
     '<section class="cds-report-panel"><h3>Cơ cấu đảng viên và mẫu số báo cáo</h3>'+row('Sinh hoạt chính thức',fmt(city.officialMembers))+row('Sinh hoạt tạm thời',fmt(city.temporaryMembers))+row('Được miễn giảm',fmt(city.exemptMembers))+row('Mẫu số tính tỷ lệ',fmt(city.rateDenominator))+'<p class="cds-report-footnote">Tỷ lệ = hồ sơ đã nộp / (chính thức + tạm thời − miễn giảm).</p></section>'+
-    '<section class="cds-report-panel"><h3>Đối chiếu cấp thành phố và 46 đơn vị</h3><div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th>Chỉ tiêu</th><th>Thành phố</th><th>Tổng 46 đơn vị</th></tr></thead><tbody><tr><th>Đảng viên</th><td>'+fmt(city.totalMembers)+'</td><td>'+fmt(u.totalMembers)+'</td></tr><tr><th>Hồ sơ đã nộp</th><td>'+fmt(city.paidCases)+'</td><td>'+fmt(u.paidCases)+'</td></tr></tbody></table></div><p class="cds-report-footnote">'+fmt(u.overHundredPercentRows)+' đơn vị có tỷ lệ theo nguồn vượt 100%. Giữ riêng hai cấp, không cộng chung.</p></section>'+
+    reportUnitComparison(r,fmt,pct)+
    '</div>'+
    '<div class="cds-report-actions"><button class="btn" type="button" data-view="qa-all">Tra cứu hỏi – đáp kỹ thuật →</button></div>'+
   '</div>';
@@ -885,7 +900,7 @@ function currentReportDetail(section){
   body='<div class="cds-report-kpis">'+card('Tổng số đảng viên',fmt(c.totalMembers))+card('Hồ sơ đã nộp',fmt(c.paidCases))+card('Tỷ lệ nộp theo báo cáo',pct(c.reportedRatePercent))+card('Chờ nộp',fmt(c.awaitingPayment))+'</div>'+
    '<div class="cds-report-grid"><section class="cds-report-panel"><h3>Trạng thái hồ sơ cấp thành phố</h3>'+row('Đã nộp',fmt(c.paidCases))+row('Chờ nộp',fmt(c.awaitingPayment))+row('Chờ điều chỉnh',fmt(c.awaitingCorrection))+row('Chưa phát sinh hồ sơ',fmt(c.noRecord))+'<p class="cds-report-footnote">Không cộng các trạng thái như những nhóm loại trừ nhau.</p></section>'+
    '<section class="cds-report-panel"><h3>Cơ cấu và mẫu số báo cáo</h3>'+row('Sinh hoạt chính thức',fmt(c.officialMembers))+row('Sinh hoạt tạm thời',fmt(c.temporaryMembers))+row('Được miễn giảm',fmt(c.exemptMembers))+row('Mẫu số tính tỷ lệ',fmt(c.rateDenominator))+'<p class="cds-report-footnote">Tỷ lệ dựa trên số hồ sơ đã nộp / (chính thức + tạm thời − miễn giảm). Website chỉ công khai số hồ sơ và tỷ lệ, không công khai số tiền.</p></section>'+
-   '<section class="cds-report-panel cds-report-wide"><h3>Đối chiếu tổng cấp thành phố và 46 đơn vị</h3><div class="cds-report-table-wrap"><table class="cds-report-table"><thead><tr><th>Chỉ tiêu</th><th>Cấp thành phố</th><th>Tổng 46 đơn vị</th></tr></thead><tbody><tr><th>Tổng đảng viên</th><td>'+fmt(c.totalMembers)+'</td><td>'+fmt(u.totalMembers)+'</td></tr><tr><th>Hồ sơ đã nộp</th><td>'+fmt(c.paidCases)+'</td><td>'+fmt(u.paidCases)+'</td></tr></tbody></table></div><p class="cds-report-footnote">'+fmt(u.overHundredPercentRows)+' đơn vị có tỷ lệ theo nguồn vượt 100%. Hai nguồn tổng hợp được giữ riêng, không cộng chung, không công khai bảng xếp hạng chi tiết.</p></section></div>';
+   reportUnitComparison(r,fmt,pct)+'</div>';
  }
  return '<div class="cds-report"><div class="cds-report-heading"><div><span class="cds-report-tag">BÁO CÁO TỔNG HỢP</span><h2>'+E(titles[section])+'</h2><p>'+period+'</p></div><span class="cds-report-date">Ngày xuất '+date+'</span></div>'+body+'<div class="cds-report-source">'+E(r.note)+'</div><div class="cds-report-actions"><button class="btn" data-view="overview">← Tổng quan</button> <button class="btn" data-view="qa-all">Tra cứu hỏi – đáp →</button></div></div>';
 }
