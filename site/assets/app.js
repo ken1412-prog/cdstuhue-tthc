@@ -970,7 +970,7 @@ const TTHC_REVISED_QA=new Set(["QA006","QA007","QA017","QA026","QA030","QA033","
 const V36_EDITED=new Set(['QA007','QA101','QA104','QA110','QA111','QA112','QA113','QA114','QA115','QA116','QA124']);
 const V36_NEW=new Set(['QA128','QA129','QA132']);
 const qaIsNew=x=>!state.demo&&Boolean(window.CDSTUHUE_STDV_DEC2026?.diagrams?.[x.id]);
-const qaPriority=x=>qaIsNew(x)?10:0;
+const qaPriority=x=>qaIsNew(x)?(['STDV137','STDV138','STDV139'].includes(x.id)?11:10):0;
 function qaPreview(answer){
  const s=String(answer||'').replace(/\s+/g,' ').trim();
  if(s.length<=210)return s;
@@ -1044,7 +1044,7 @@ function stdvDecVisual(x){
  const steps=d.steps;const w=480,top=24,gap=92,h=top+steps.length*gap+12;
  const wrap=t=>{const a=[];let line='';for(const word of String(t).split(/\s+/)){if(line&&line.length+word.length>37){a.push(line);line=word}else line+=(line?' ':'')+word}if(line)a.push(line);return a;};
  const boxes=steps.map((step,i)=>{const y=top+i*gap,ls=wrap(step);return '<g><rect x="16" y="'+y+'" width="448" height="70" rx="12" fill="#fff" stroke="#cbdbe6"/><circle cx="44" cy="'+(y+35)+'" r="16" fill="#9d1420"/><text x="44" y="'+(y+40)+'" text-anchor="middle" fill="white" font-size="16" font-weight="bold">'+(i+1)+'</text>'+ls.map((v,j)=>'<text x="72" y="'+(y+35-(ls.length-1)*10+j*20+5)+'" fill="#243b50" font-size="17" font-weight="600">'+E(v)+'</text>').join('')+'</g>'+(i<steps.length-1?'<path d="M240 '+(y+72)+' v12 m-5 -5 l5 5 5 -5" fill="none" stroke="#9d1420" stroke-width="2"/>':'')}).join('');
- return '<figure class="qa-inline-photo" style="margin:16px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+E('Sơ đồ minh họa '+d.title)+'" style="display:block;width:100%;height:auto;max-width:600px;margin:auto;background:#f0f5f8;border-radius:12px;font-family:Arial,sans-serif">'+boxes+'</svg><figcaption>Sơ đồ minh họa biên tập từ tài liệu tập huấn, không phải ảnh chụp giao diện. '+E(d.source)+'</figcaption></figure>';
+ return '<figure class="qa-inline-photo" style="margin:16px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+E('Sơ đồ minh họa '+d.title)+'" style="display:block;width:100%;height:auto;max-width:600px;margin:auto;background:#f0f5f8;border-radius:12px;font-family:Arial,sans-serif">'+boxes+'</svg><figcaption>Sơ đồ minh họa quy trình, không phải ảnh chụp giao diện.</figcaption></figure>';
 }
 function stdvDecPhotos(x){
  const history={src:'assets/stdv-20261202-lich-su.svg',alt:'Ảnh trích màn hình Lịch sử miễn SHĐ và Đề nghị miễn SHĐ',caption:'Tài liệu HDSD Web – Miễn sinh hoạt: giao diện lịch sử và đề nghị, ảnh đã cắt bỏ thông tin cá nhân.'};
