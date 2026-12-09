@@ -6,3 +6,694 @@ const media={"QA101":[{"src":"assets/img/v36-pdf-bi-thu-nhan-xet-chu-dong.jpg","
 const mergedInto={"QA026":"QA007","QA030":"QA007","QA052":"QA007","QA017":"QA104","QA057":"QA104","QA103":"QA132"};
 window.CDSTUHUE_V36_QA=Object.freeze({date:"2026-11-14",revisions:Object.freeze(revisions),newItems:Object.freeze(newItems),media:Object.freeze(media),mergedInto:Object.freeze(mergedInto)});
 })();
+
+/* STĐVĐT: tập huấn 02/12/2026; source-based public technical QA. */
+window.CDSTUHUE_STDV_DEC2026=Object.freeze({
+  "date": "2026-12-02",
+  "items": [
+    {
+      "id": "STDV108",
+      "group": "stdv",
+      "topic": "Tổng quan chức năng mới",
+      "question": "Sổ tay đảng viên điện tử ngày 02/12/2026 bổ sung những chức năng nào?",
+      "answer": "Bốn nhóm chức năng được giới thiệu trong tập huấn ngày 02/12/2026:\n1. Thẻ đảng viên điện tử: xem thông tin, đề nghị cấp lại hoặc đổi thẻ.\n2. Huy hiệu Đảng: đảng viên đề nghị cấp lại; chi ủy lập đề nghị tặng, truy tặng, cấp lại.\n3. Miễn sinh hoạt Đảng: đề nghị miễn và kết thúc kỳ miễn theo quy trình mới.\n4. Phiếu báo từ trần: chi ủy lập và gửi thông báo của đảng viên thuộc chi bộ.\nCác nghiệp vụ liên thông với hệ thống CSDLĐV; không phải mọi bước đều thực hiện trên Sổ tay.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 4–8.",
+      "keywords": "chức năng mới; cập nhật; thẻ; huy hiệu; miễn sinh hoạt; từ trần",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV109",
+      "group": "stdv",
+      "topic": "Thủ tục hành chính",
+      "question": "Có thể thực hiện những thủ tục hành chính nào ngay trên Sổ tay đảng viên điện tử?",
+      "answer": "Vào menu “Thủ tục hành chính” trên Sổ tay và chọn thủ tục cần khai báo. Tài liệu tập huấn nêu 4 thủ tục: thu nộp đảng phí; chuyển sinh hoạt đảng chính thức; chuyển sinh hoạt đảng tạm thời; lấy ý kiến nhận xét của chi ủy, chi bộ đối với đảng viên thực hiện nhiệm vụ tại nơi cư trú.\nLưu ý: ảnh giao diện tại slide 7 minh họa 3 thẻ thủ tục; danh sách 4 thủ tục được nêu ở slide 6. Không suy từ ảnh rằng thủ tục thứ tư đã bị loại bỏ.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 6–7.",
+      "keywords": "tthc; menu; đảng phí; chuyển sinh hoạt; nhận xét nơi cư trú",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV110",
+      "group": "stdv",
+      "topic": "Phân quyền và liên thông",
+      "question": "Đảng viên, chi ủy và cán bộ đảng bộ xử lý các chức năng mới trên hệ thống nào?",
+      "answer": "Đảng viên: xem thông tin và lập đề nghị cấp lại/đổi thẻ, cấp lại Huy hiệu Đảng, miễn sinh hoạt trên STĐVĐT.\nChi ủy: rà soát, xác nhận hoặc tạo đề nghị theo phạm vi nghiệp vụ; lập phiếu báo từ trần trên STĐVĐT.\nCán bộ đảng bộ: xử lý/phê duyệt các đề nghị gửi lên và hoàn thành nghiệp vụ trên CSDLĐV. Đối với miễn vì tuổi cao sức yếu, chi bộ quyết định và báo cấp trên biết, không áp dụng luồng phê duyệt cấp trên của trường hợp lý do khác.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 5, 8, 19–22.",
+      "keywords": "phân quyền; vai trò; liên thông; csdl 4.0; xử lý",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV111",
+      "group": "stdv",
+      "topic": "Thẻ đảng viên điện tử",
+      "question": "Có thể đề nghị cấp thẻ đảng viên lần đầu trên Sổ tay không?",
+      "answer": "Không. Theo tài liệu tập huấn, cấp mới/phát thẻ lần đầu thực hiện toàn trình trên CSDL4.0.\nTrên STĐVĐT, đảng viên xem thẻ điện tử, lịch sử cấp thẻ và tạo yêu cầu cấp lại thẻ bị mất hoặc đổi thẻ bị hỏng. Chi ủy rà soát, xác nhận để gửi cấp trên; trạng thái xử lý được đồng bộ về Sổ tay.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 10–12.",
+      "keywords": "cấp mới thẻ; phát thẻ lần đầu; cấp lại; đổi thẻ; mất thẻ; hỏng thẻ",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV112",
+      "group": "stdv",
+      "topic": "Thẻ đảng viên điện tử",
+      "question": "Mất hoặc hỏng thẻ đảng viên thì đề nghị cấp lại, đổi thẻ như thế nào?",
+      "answer": "1. Đảng viên vào chức năng Thẻ đảng viên trên STĐVĐT, xem thông tin thẻ và lịch sử cấp thẻ.\n2. Tạo yêu cầu cấp lại (thẻ bị mất) hoặc đổi (thẻ bị hỏng), kèm bản kiểm điểm theo luồng được giới thiệu.\n3. Chi ủy chi bộ rà soát, xác nhận yêu cầu và gửi cấp ủy cấp trên.\n4. Theo dõi trạng thái trên Sổ tay sau khi hệ thống CSDLĐV xử lý.\nTài liệu tập huấn không có ảnh biểu mẫu chi tiết của chức năng này, nên không khẳng định thêm tên nút hoặc trường nhập liệu.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 10–12.",
+      "keywords": "cấp lại thẻ bị mất; đổi thẻ bị hỏng; bản kiểm điểm",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV113",
+      "group": "stdv",
+      "topic": "Thẻ đảng viên điện tử",
+      "question": "Sau khi chi bộ xác nhận yêu cầu cấp lại hoặc đổi thẻ, cấp trên xử lý ra sao?",
+      "answer": "Trên CSDLĐV: Đảng ủy trực thuộc cơ sở/Đảng ủy cơ sở duyệt yêu cầu; Ban tổ chức tỉnh ủy và tương đương tạo đợt cấp phát; Đảng ủy tạo quyết định cấp thẻ; Ban tổ chức tỉnh ủy rà soát, phê duyệt quyết định, tổng hợp danh sách gửi Trung ương; Ban Tổ chức Trung ương duyệt in và in thẻ.\nViệc xác nhận tại chi bộ không đồng nghĩa thẻ đã được cấp.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 11–12.",
+      "keywords": "duyệt thẻ; đợt cấp phát; in thẻ; quyết định cấp thẻ",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV114",
+      "group": "stdv",
+      "topic": "Huy hiệu Đảng",
+      "question": "Tặng, truy tặng và cấp lại Huy hiệu Đảng khác nhau như thế nào?",
+      "answer": "Tặng: đảng viên đang sinh hoạt hoặc miễn sinh hoạt đạt mốc tuổi Đảng; cấp ủy chi bộ lập đề nghị.\nTruy tặng: đảng viên đã từ trần đạt mốc tuổi Đảng, tuổi Đảng tính tới ngày từ trần; cấp ủy chi bộ lập đề nghị.\nCấp lại: Huy hiệu đã được tặng bị mất; đảng viên tự lập hoặc cấp ủy chi bộ lập hộ.\nTặng/truy tặng theo đợt; cấp lại không theo đợt theo nội dung tập huấn.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14–15 (kể cả ghi chú thuyết trình).",
+      "keywords": "huy hiệu đảng; tặng; truy tặng; cấp lại; tuổi đảng",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV115",
+      "group": "stdv",
+      "topic": "Huy hiệu Đảng",
+      "question": "Các đợt xét tặng, truy tặng Huy hiệu Đảng là những ngày nào? Cấp lại có theo đợt không?",
+      "answer": "Ghi chú tập huấn nêu bốn đợt cố định: 03/02, 19/05, 02/09, 07/11; ngoài ra có đợt đột xuất do cấp trên tạo. Tặng và truy tặng do cấp ủy chi bộ lập theo đợt.\nĐề nghị cấp lại Huy hiệu bị mất không theo đợt. Không nhầm đợt xét tặng với thời hạn gửi danh sách lên Trung ương.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14, 17 (ghi chú).",
+      "keywords": "đợt xét tặng; 3/2; 19/5; 2/9; 7/11; đột xuất",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV116",
+      "group": "stdv",
+      "topic": "Huy hiệu Đảng",
+      "question": "Đảng viên bị mất Huy hiệu Đảng phải đề nghị cấp lại như thế nào?",
+      "answer": "1. Trên STĐVĐT, xem Huy hiệu đã được cấp và tạo yêu cầu cấp lại.\n2. Đính kèm bản tường trình lý do mất, gửi chi bộ.\n3. Chi ủy rà soát, xác nhận để gửi cấp trên. Chi ủy cũng có thể lập hộ; đề nghị do chi ủy lập khi gửi được coi là đã xác nhận.\n4. Theo dõi trạng thái xử lý đồng bộ về STĐVĐT.\nTài liệu cung cấp luồng nghiệp vụ, chưa mô tả từng nút trong biểu mẫu cấp lại.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14–15, 17.",
+      "keywords": "mất huy hiệu; bản tường trình; cấp lại huy hiệu",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV117",
+      "group": "stdv",
+      "topic": "Huy hiệu Đảng",
+      "question": "Huy hiệu Đảng 30–75 năm và 80–95 năm được xử lý khác nhau như thế nào?",
+      "answer": "Theo slide 16–17: Ban thường vụ tỉnh ủy và tương đương ra quyết định đối với Huy hiệu 30–75 năm; đối với 80, 85, 90, 95 năm thì đề nghị Ban Bí thư qua Ban Tổ chức Trung ương. Ban Tổ chức Trung ương rà soát, lập danh sách trình Thường trực Ban Bí thư. Sau khi có quyết định, cơ quan tham mưu công tác tổ chức ghi giấy chứng nhận.\nGhi chú slide 14 nêu STĐVĐT lập đề nghị cho 10 loại từ 30 đến 75 năm. Không suy diễn rằng 4 mốc cao hơn có cùng biểu mẫu trên Sổ tay.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14, 16–17.",
+      "keywords": "30 năm; 75 năm; 80 năm; 85 năm; 90 năm; 95 năm; ban bí thư",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV118",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Miễn sinh hoạt vì tuổi cao sức yếu và vì lý do khác khác nhau thế nào?",
+      "answer": "Tuổi cao, sức yếu: chỉ nhập ngày bắt đầu, không phải nhập lý do trong biểu mẫu, ngày kết thúc để trống; chi bộ xét, ra nghị quyết và báo cấp ủy cấp trên trực tiếp biết. Theo luồng tập huấn, đảng viên làm đơn hoặc báo cáo chi bộ, kèm xác nhận của cơ sở y tế có thẩm quyền.\nKhông vì tuổi cao sức yếu: bắt buộc chọn lý do, nhập ngày bắt đầu và kết thúc; chi bộ xét, ra nghị quyết đề nghị cấp có thẩm quyền cấp trên quyết định. Kỳ miễn có thời hạn tự kết thúc khi hết hạn; nếu muốn kết thúc sớm hoặc gia hạn, báo cáo chi bộ xét, quyết định.\nPhân biệt quy trình nghiệp vụ với việc nhập ô Lý do trên phần mềm.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22; HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 35.",
+      "keywords": "tuổi cao sức yếu; lý do khác; miễn có thời hạn; thẩm quyền",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV119",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Đảng viên vào đâu để xem lịch sử miễn sinh hoạt và các đề nghị của mình?",
+      "answer": "Đăng nhập STĐVĐT phiên bản Web. Từ Trang chủ, mở menu góc trái → “Miễn sinh hoạt Đảng”.\nTab “Lịch sử miễn SHĐ” hiển thị kỳ miễn chính thức đã kết thúc, đang áp dụng hoặc chưa tới ngày bắt đầu. Tab “Đề nghị miễn SHĐ” theo dõi các đề nghị đứng tên mình.\nKhông nhầm một đề nghị đang chờ xử lý với kỳ miễn đã được ghi nhận chính thức.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 4–7.",
+      "keywords": "lịch sử miễn; đề nghị miễn; menu; kỳ miễn; web",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV120",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Đảng viên tự lập đề nghị miễn sinh hoạt trên Sổ tay Web như thế nào?",
+      "answer": "1. Vào “Miễn sinh hoạt Đảng” → “Thêm mới”.\n2. Chọn trường hợp miễn sinh hoạt; nhập các thông tin cần thiết theo trường hợp được chọn, thời gian, lý do và tài liệu kèm theo khi phù hợp.\n3. Chọn “Lưu nháp” nếu chưa hoàn tất hoặc “Gửi đề nghị” và xác nhận gửi nếu muốn chuyển chi ủy quản lý xem xét.\n4. Theo dõi tại tab “Đề nghị miễn SHĐ”. Gửi đề nghị không đồng nghĩa đã được miễn sinh hoạt.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 16–18; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22.",
+      "keywords": "xin miễn; thêm mới; gửi đề nghị; lưu nháp; chi ủy",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV121",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Xem chi tiết kỳ miễn, tải tài liệu và theo dõi tiến trình phê duyệt ở đâu?",
+      "answer": "Đối với kỳ miễn: vào tab “Lịch sử miễn SHĐ”, tại cột Thao tác chọn “Xem chi tiết”; chọn “Tải xuống” ở tệp đính kèm khi cần.\nĐối với đề nghị: vào tab “Đề nghị miễn SHĐ”, mở “Xem chi tiết”. Tab “Thông tin đề nghị” hiển thị nội dung, tab “Tiến trình phê duyệt” hiển thị các bước xử lý. Có thể tải tài liệu tại phần tệp đính kèm.\nBấm “Quay lại” để trở về danh sách.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 7–13.",
+      "keywords": "xem chi tiết; tải xuống; tiến trình phê duyệt; thông tin đề nghị",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV122",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Đảng viên được chỉnh sửa đề nghị miễn sinh hoạt ở trạng thái nào?",
+      "answer": "Tài liệu Web quy định chỉ chỉnh sửa bản ghi ở trạng thái “Lưu nháp” hoặc “Từ chối”.\nVào “Miễn sinh hoạt Đảng” → “Đề nghị miễn SHĐ” → chọn bản ghi → “Chỉnh sửa”. Cập nhật thông tin, sau đó lưu nháp hoặc gửi đề nghị và xác nhận gửi theo màn hình.\nNếu đề nghị đang “Chờ xác nhận”, thao tác phù hợp là thu hồi nếu còn đủ điều kiện, không cố sửa trực tiếp.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 19–22, 25–26.",
+      "keywords": "chỉnh sửa; sửa đề nghị; từ chối; lưu nháp",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV123",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Có thể xóa đề nghị miễn sinh hoạt đã gửi không?",
+      "answer": "Vai trò đảng viên chỉ được xóa đề nghị đang “Lưu nháp”. Vào “Đề nghị miễn SHĐ” → cột Thao tác → “Thao tác khác” → “Xóa” → xác nhận “Xóa”. “Quay lại” nếu không muốn xóa.\nNếu đã gửi và trạng thái xác nhận còn “Chờ xác nhận”, dùng chức năng “Thu hồi”, không phải “Xóa”.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 22–26.",
+      "keywords": "xóa đề nghị; bản nháp; thu hồi; đã gửi",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV124",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Đảng viên đã gửi nhầm đề nghị miễn sinh hoạt thì thu hồi thế nào?",
+      "answer": "Chỉ thu hồi được khi trạng thái xác nhận là “Chờ xác nhận”. Vào “Miễn sinh hoạt Đảng” → “Đề nghị miễn SHĐ” → chọn bản ghi → “Thu hồi”. Hệ thống mở hộp xác nhận; bấm “Thu hồi” để thực hiện hoặc “Quay lại” để hủy thao tác.\nNếu chi ủy đã xác nhận, tài liệu không cho phép đảng viên tự thu hồi theo chức năng này; cần phối hợp chi ủy kiểm tra trạng thái.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 25–27.",
+      "keywords": "thu hồi đề nghị; gửi nhầm; chờ xác nhận",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV125",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Đảng viên tuổi cao sức yếu muốn trở lại sinh hoạt Đảng thì thao tác thế nào?",
+      "answer": "Trên Web, đảng viên chỉ dùng “Đề nghị kết thúc” cho kỳ miễn đang áp dụng vì tuổi cao sức yếu.\nVào “Miễn sinh hoạt Đảng” → “Lịch sử miễn SHĐ” → chọn đúng kỳ đang áp dụng → “Đề nghị kết thúc”. Kiểm tra thông tin trong hộp xác nhận, bấm “Gửi đề nghị kết thúc”. Bấm “Quay lại” nếu chưa muốn gửi.\nChi bộ xét, quyết định theo quy trình; gửi đề nghị không phải đã kết thúc kỳ miễn.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 13–16; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 21–22.",
+      "keywords": "kết thúc miễn; trở lại sinh hoạt; tuổi cao sức yếu",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV126",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Có thu hồi được đề nghị kết thúc miễn sinh hoạt vừa gửi không?",
+      "answer": "Có, với vai trò đảng viên khi trạng thái xác nhận còn “Chờ xác nhận”. Vào “Đề nghị miễn SHĐ”, tìm đúng bản ghi loại đề nghị kết thúc → “Thu hồi” → xác nhận. Nếu không muốn thực hiện, chọn “Quay lại”.\nThao tác này thu hồi đề nghị kết thúc, không phải xóa lịch sử kỳ miễn.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 27–29.",
+      "keywords": "thu hồi kết thúc; đề nghị kết thúc; chờ xác nhận",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV127",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Chi ủy",
+      "question": "Chi ủy xem và phân loại các đề nghị miễn sinh hoạt ở đâu?",
+      "answer": "Đăng nhập với vai trò chi bộ, vào menu “Miễn sinh hoạt Đảng”. Màn hình danh sách có 5 tab:\n“Tất cả”: mọi đề nghị của chi bộ, không bao gồm bản nháp đảng viên tự tạo.\n“Chờ xác nhận”: đảng viên đã gửi, chờ chi ủy xử lý.\n“Đã xác nhận”: chi ủy đã xác nhận, theo dõi kết quả cấp trên.\n“Từ chối”: chi ủy đã từ chối.\n“Lưu nháp”: bản nháp do chi ủy lập hộ.\nTên mỗi tab kèm số bản ghi.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 29–30.",
+      "keywords": "chi ủy; chi bộ; danh sách; 5 tab; chờ xác nhận",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV128",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Chi ủy",
+      "question": "Chi ủy tìm kiếm, xem chi tiết và kiểm tra lịch sử xử lý đề nghị như thế nào?",
+      "answer": "Tại danh sách đề nghị, chi ủy có thể tìm theo họ tên, số thẻ đảng hoặc số CCCD; tìm khớp một phần, không phân biệt chữ hoa thường; dùng các bộ lọc khi cần.\nChọn “Xem chi tiết” tại dòng cần xem. Màn hình mở tab “Thông tin đề nghị” trước; chọn “Lịch sử xử lý” để theo dõi các bước đã thực hiện. Các nút tại chân trang phụ thuộc trạng thái xác nhận, phê duyệt và loại đề nghị.\nKhông gửi thông tin định danh cá nhân lên website hỗ trợ công khai.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 30–33.",
+      "keywords": "chi ủy tìm kiếm; lịch sử xử lý; xem chi tiết; bộ lọc",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV129",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Chi ủy",
+      "question": "Chi ủy có thể lập đề nghị miễn sinh hoạt hộ đảng viên không?",
+      "answer": "Có. Tại danh sách đề nghị, bấm “Thêm mới” → hộp “Chọn đảng viên” → tìm và chọn đúng đảng viên thuộc chi bộ. Hệ thống kiểm tra điều kiện; nếu không đủ điều kiện sẽ cảnh báo và giữ hộp thoại.\nNếu đủ điều kiện, biểu mẫu mở với họ tên, số định danh, chi bộ được điền sẵn và không sửa được. Nhập thông tin miễn, đính kèm tài liệu, rồi “Lưu nháp” hoặc “Gửi phê duyệt” và xác nhận.\nĐề nghị do chi ủy lập hộ và gửi được coi là chi ủy đã xác nhận; xử lý tiếp theo đúng thẩm quyền từng trường hợp miễn.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 33–36; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22.",
+      "keywords": "lập hộ; thêm mới; chọn đảng viên; gửi phê duyệt",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV130",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Chi ủy",
+      "question": "Khi lập đề nghị miễn hộ, ngày bắt đầu, ngày kết thúc, lý do và tệp đính kèm phải nhập thế nào?",
+      "answer": "Chọn trường hợp miễn (bắt buộc). Đổi trường hợp làm xóa dữ liệu đã nhập ở Lý do, Nội dung lý do và Ngày kết thúc.\nNgày bắt đầu bắt buộc, định dạng dd/MM/yyyy, không nhỏ hơn ngày hiện tại. Tuổi cao sức yếu: ngày kết thúc bị khóa, để trống. Lý do khác: bắt buộc ngày kết thúc sau ngày bắt đầu, chọn lý do; nếu “Lý do khác” thì nhập thêm nội dung.\nTệp được chấp nhận: .pdf, .jpg, .png, .docx, .doc, .xlsx, .ppt; tối đa 5 MB/tệp và 10 tệp/đề nghị. Đây là giới hạn tài liệu Web nêu tại biểu mẫu chi ủy lập hộ.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 35–36.",
+      "keywords": "ngày bắt đầu; ngày kết thúc; lý do; tệp đính kèm; 5MB; 10 tệp",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV131",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Chi ủy",
+      "question": "Chi ủy xử lý đề nghị đang Chờ xác nhận như thế nào?",
+      "answer": "Vào tab “Chờ xác nhận” → mở “Xem chi tiết” đúng đề nghị → rà soát thông tin và tài liệu. Với trạng thái xác nhận “Chờ xác nhận”, tài liệu Web nêu hai nút “Phê duyệt” và “Từ chối” cho cả đề nghị xin miễn và đề nghị kết thúc.\nTuổi cao sức yếu: chi bộ xét, ra nghị quyết và báo cấp trên trực tiếp biết. Lý do khác: chi bộ xét, ra nghị quyết đề nghị cấp trên có thẩm quyền quyết định.\nKhông coi thao tác phê duyệt/xác nhận của chi ủy đối với lý do khác là quyết định miễn cuối cùng.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 30–32; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22.",
+      "keywords": "phê duyệt; từ chối; chờ xác nhận; thẩm quyền chi ủy",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV132",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Chi ủy",
+      "question": "Khi đã xác nhận đề nghị, chi ủy còn được thu hồi hoặc sửa không?",
+      "answer": "Đề nghị xin miễn, “Đã xác nhận · Chờ phê duyệt”: được thu hồi chỉ trường hợp không vì tuổi cao sức yếu. Đề nghị kết thúc ở trạng thái này: không có nút xử lý.\n“Đã xác nhận · Gửi thất bại”: tài liệu cho phép thu hồi cả đề nghị xin miễn và đề nghị kết thúc.\n“Đã xác nhận · Từ chối”: sửa và gửi lại chỉ với đề nghị xin miễn do chi ủy tạo hộ; không áp dụng cho đề nghị kết thúc.\n“Đã xác nhận · Đã phê duyệt” hoặc “Từ chối” ở bước xác nhận: không có nút xử lý tại chân trang. Kiểm tra đủ hai trạng thái trước khi thao tác.\n\nNguồn: HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 30–33.",
+      "keywords": "chi ủy thu hồi; gửi thất bại; sửa gửi lại; đã xác nhận",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV133",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng – Dữ liệu cũ",
+      "question": "Những đảng viên đã được chi ủy thiết lập miễn sinh hoạt theo chức năng cũ phải xử lý thế nào?",
+      "answer": "Chức năng miễn trực tiếp cũ sẽ dừng khi triển khai quy trình mới. Dữ liệu miễn sinh hoạt cũ được đưa vào tab “Chờ xác nhận” của chi ủy trong chức năng mới.\nChi ủy rà soát lại từng thông tin miễn sinh hoạt, xác nhận đúng theo quy trình. Đảng bộ xử lý trên CSDL4.0 để ghi nhận dữ liệu hồ sơ đảng viên chính thức theo thẩm quyền.\nKhông tự lập lại hàng loạt đề nghị khi chưa kiểm tra dữ liệu cũ ở tab này; tránh trùng hồ sơ. Nếu còn chênh lệch, đối chiếu trạng thái trên Sổ tay và CSDL4.0.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 23, 19–22.",
+      "keywords": "miễn sinh hoạt cũ; chuyển dữ liệu; chờ xác nhận; đồng bộ; rà soát",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV134",
+      "group": "stdv",
+      "topic": "Miễn sinh hoạt Đảng",
+      "question": "Đảng viên miễn vì lý do khác muốn kết thúc sớm hoặc gia hạn thì làm sao?",
+      "answer": "Theo slide 21–22, kỳ miễn vì lý do khác có ngày kết thúc và tự kết thúc khi hết hạn. Khi muốn kết thúc sớm hoặc gia hạn, đảng viên làm đơn hoặc báo cáo chi bộ xét, quyết định theo nghiệp vụ.\nLưu ý: tài liệu Web trang 13 chỉ hướng dẫn nút tự “Đề nghị kết thúc” đối với đảng viên có kỳ miễn đang áp dụng vì tuổi cao sức yếu. Vì vậy không hướng dẫn đảng viên lý do khác bấm nút này nếu giao diện không hỗ trợ; liên hệ chi ủy xử lý đúng luồng. Hai tài liệu chưa mô tả nút gia hạn chi tiết.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 21–22; HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 13–16.",
+      "keywords": "kết thúc sớm; gia hạn; lý do khác; hết hạn",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV135",
+      "group": "stdv",
+      "topic": "Phiếu báo từ trần",
+      "question": "Khi đảng viên từ trần, ai lập thông báo và gửi trên Sổ tay?",
+      "answer": "Cấp ủy chi bộ thực hiện trên STĐVĐT: xem danh sách phiếu báo, lập phiếu báo đảng viên từ trần thuộc chi bộ, gửi lên đảng bộ cấp trên phê duyệt và theo dõi trạng thái xử lý được đồng bộ về Sổ tay.\nTheo luồng tại slide 27, kết quả bước của chi bộ là thông báo đảng viên từ trần lên cấp ủy cấp trên; phiếu báo chính thức Mẫu 6-HSĐV được lập trên CSDLĐV. Tài liệu chưa có ảnh biểu mẫu hoặc tên nút cụ thể ngoài quy trình.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 25–27.",
+      "keywords": "từ trần; phiếu báo; chi bộ; thông báo cấp trên; 6-HSĐV",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    },
+    {
+      "id": "STDV136",
+      "group": "stdv",
+      "topic": "Phiếu báo từ trần",
+      "question": "Khi nào hồ sơ đảng viên chuyển trạng thái Từ trần trên CSDL4.0?",
+      "answer": "Trên CSDL4.0, Đảng ủy trực thuộc cơ sở/Đảng ủy cơ sở duyệt thông báo đảng viên từ trần, lập phiếu báo theo Mẫu 6-HSĐV. Hệ thống tự động đồng bộ hồ sơ đảng viên sang trạng thái Từ trần; cấp có thẩm quyền theo dõi danh sách phiếu báo.\nKhông đồng nhất việc chi bộ vừa gửi thông báo trên Sổ tay với việc hồ sơ CSDL4.0 đã chuyển trạng thái; cần theo dõi kết quả xử lý.\n\nNguồn: Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 26–27.",
+      "keywords": "cơ sở dữ liệu; đồng bộ hồ sơ; từ trần; mẫu 6-HSĐV",
+      "alternatives": "",
+      "updated": "2026-12-02",
+      "sourceUrl": "",
+      "publicNote": "",
+      "public": true
+    }
+  ],
+  "diagrams": {
+    "STDV108": {
+      "title": "Tổng quan chức năng mới",
+      "steps": [
+        "Thẻ đảng viên điện tử",
+        "Huy hiệu Đảng",
+        "Miễn sinh hoạt Đảng",
+        "Phiếu báo từ trần"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 4–8."
+    },
+    "STDV109": {
+      "title": "Thủ tục hành chính",
+      "steps": [
+        "Menu Thủ tục hành chính",
+        "Chọn đúng thủ tục cần khai báo",
+        "Thực hiện theo quy trình của thủ tục"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 6–7."
+    },
+    "STDV110": {
+      "title": "Phân quyền và liên thông",
+      "steps": [
+        "Đảng viên · STĐVĐT",
+        "Chi ủy · STĐVĐT",
+        "Đảng bộ · CSDLĐV",
+        "Đồng bộ kết quả về Sổ tay"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 5, 8, 19–22."
+    },
+    "STDV111": {
+      "title": "Thẻ đảng viên điện tử",
+      "steps": [
+        "Cấp lần đầu → CSDL4.0",
+        "Cấp lại/đổi → Sổ tay",
+        "Chi ủy xác nhận",
+        "CSDLĐV xử lý"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 10–12."
+    },
+    "STDV112": {
+      "title": "Thẻ đảng viên điện tử",
+      "steps": [
+        "Tạo yêu cầu + bản kiểm điểm",
+        "Chi ủy rà soát, xác nhận",
+        "Cấp trên xử lý trên CSDLĐV",
+        "Theo dõi trạng thái trên Sổ tay"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 10–12."
+    },
+    "STDV113": {
+      "title": "Thẻ đảng viên điện tử",
+      "steps": [
+        "Đảng ủy duyệt yêu cầu",
+        "Ban tổ chức tỉnh tạo đợt",
+        "Đảng ủy tạo quyết định",
+        "Ban tổ chức tỉnh tổng hợp",
+        "Ban Tổ chức Trung ương duyệt in"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 11–12."
+    },
+    "STDV114": {
+      "title": "Huy hiệu Đảng",
+      "steps": [
+        "Tặng · chi ủy lập",
+        "Truy tặng · chi ủy lập",
+        "Cấp lại · đảng viên hoặc chi ủy lập hộ"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14–15 (kể cả ghi chú thuyết trình)."
+    },
+    "STDV115": {
+      "title": "Huy hiệu Đảng",
+      "steps": [
+        "03/02 · 19/05",
+        "02/09 · 07/11",
+        "Đợt đột xuất do cấp trên tạo",
+        "Cấp lại: không theo đợt"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14, 17 (ghi chú)."
+    },
+    "STDV116": {
+      "title": "Huy hiệu Đảng",
+      "steps": [
+        "Đảng viên tạo yêu cầu + tường trình",
+        "Chi ủy rà soát, xác nhận",
+        "Đảng bộ xử lý",
+        "Theo dõi trên Sổ tay"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14–15, 17."
+    },
+    "STDV117": {
+      "title": "Huy hiệu Đảng",
+      "steps": [
+        "30–75 năm · BTV tỉnh ủy ra quyết định",
+        "80–95 năm · đề nghị Ban Bí thư",
+        "Cơ quan tham mưu ghi giấy chứng nhận"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 14, 16–17."
+    },
+    "STDV118": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Tuổi cao sức yếu · chỉ ngày bắt đầu",
+        "Chi bộ quyết định → báo cấp trên",
+        "Lý do khác · lý do + hai mốc ngày",
+        "Chi bộ đề nghị → cấp trên quyết định"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22; HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 35."
+    },
+    "STDV119": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Trang chủ → menu góc trái",
+        "Miễn sinh hoạt Đảng",
+        "Lịch sử miễn SHĐ / Đề nghị miễn SHĐ"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 4–7."
+    },
+    "STDV120": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Miễn sinh hoạt Đảng → Thêm mới",
+        "Nhập trường hợp, thời gian, tài liệu",
+        "Lưu nháp hoặc Gửi đề nghị",
+        "Theo dõi trạng thái"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 16–18; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22."
+    },
+    "STDV121": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Chọn đúng tab và bản ghi",
+        "Thao tác → Xem chi tiết",
+        "Tải xuống / Tiến trình phê duyệt",
+        "Quay lại"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 7–13."
+    },
+    "STDV122": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Lưu nháp / Từ chối",
+        "Chọn Chỉnh sửa",
+        "Cập nhật nội dung",
+        "Lưu nháp hoặc Gửi đề nghị"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 19–22, 25–26."
+    },
+    "STDV123": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Đề nghị miễn SHĐ · Lưu nháp",
+        "Thao tác khác → Xóa",
+        "Xác nhận xóa"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 22–26."
+    },
+    "STDV124": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Chờ xác nhận",
+        "Thao tác → Thu hồi",
+        "Xác nhận thu hồi"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 25–27."
+    },
+    "STDV125": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Lịch sử miễn · Đang áp dụng",
+        "Đề nghị kết thúc",
+        "Gửi đề nghị kết thúc",
+        "Chi bộ xét, quyết định"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 13–16; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 21–22."
+    },
+    "STDV126": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Tìm đề nghị kết thúc",
+        "Kiểm tra Chờ xác nhận",
+        "Thu hồi → xác nhận"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 27–29."
+    },
+    "STDV127": {
+      "title": "Miễn sinh hoạt Đảng – Chi ủy",
+      "steps": [
+        "Miễn sinh hoạt Đảng",
+        "Tất cả / Chờ xác nhận",
+        "Đã xác nhận / Từ chối",
+        "Lưu nháp của chi ủy"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 29–30."
+    },
+    "STDV128": {
+      "title": "Miễn sinh hoạt Đảng – Chi ủy",
+      "steps": [
+        "Tìm hoặc lọc danh sách",
+        "Xem chi tiết",
+        "Thông tin đề nghị",
+        "Lịch sử xử lý"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 30–33."
+    },
+    "STDV129": {
+      "title": "Miễn sinh hoạt Đảng – Chi ủy",
+      "steps": [
+        "Chi ủy → Thêm mới",
+        "Chọn đảng viên đủ điều kiện",
+        "Nhập thông tin miễn",
+        "Lưu nháp hoặc Gửi phê duyệt"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 33–36; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22."
+    },
+    "STDV130": {
+      "title": "Miễn sinh hoạt Đảng – Chi ủy",
+      "steps": [
+        "Chọn trường hợp miễn",
+        "Nhập ngày bắt đầu",
+        "Lý do khác: thêm ngày kết thúc + lý do",
+        "Tệp ≤ 5 MB, tối đa 10 tệp"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 35–36."
+    },
+    "STDV131": {
+      "title": "Miễn sinh hoạt Đảng – Chi ủy",
+      "steps": [
+        "Chờ xác nhận → Xem chi tiết",
+        "Rà soát thông tin",
+        "Phê duyệt hoặc Từ chối",
+        "Xử lý tiếp theo thẩm quyền"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 30–32; Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 19–22."
+    },
+    "STDV132": {
+      "title": "Miễn sinh hoạt Đảng – Chi ủy",
+      "steps": [
+        "Kiểm tra trạng thái xác nhận",
+        "Kiểm tra trạng thái phê duyệt",
+        "Phân biệt xin miễn / kết thúc",
+        "Chỉ thao tác khi nút hợp lệ"
+      ],
+      "source": "HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 30–33."
+    },
+    "STDV133": {
+      "title": "Miễn sinh hoạt Đảng – Dữ liệu cũ",
+      "steps": [
+        "Dữ liệu miễn trực tiếp cũ",
+        "Chờ xác nhận của chi ủy",
+        "Rà soát, xác nhận lại",
+        "CSDL4.0 ghi nhận chính thức"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 23, 19–22."
+    },
+    "STDV134": {
+      "title": "Miễn sinh hoạt Đảng",
+      "steps": [
+        "Kỳ miễn có ngày kết thúc",
+        "Hết hạn → tự kết thúc",
+        "Muốn kết thúc sớm/gia hạn → báo chi bộ"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 21–22; HDSD hệ thống Sổ tay đảng viên điện tử (Web) – Miễn sinh hoạt, trang 13–16."
+    },
+    "STDV135": {
+      "title": "Phiếu báo từ trần",
+      "steps": [
+        "Chi ủy xem danh sách",
+        "Lập thông báo từ trần",
+        "Gửi đảng bộ cấp trên",
+        "Theo dõi trạng thái"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 25–27."
+    },
+    "STDV136": {
+      "title": "Phiếu báo từ trần",
+      "steps": [
+        "Duyệt thông báo trên CSDL4.0",
+        "Lập phiếu Mẫu 6-HSĐV",
+        "Hệ thống đồng bộ hồ sơ",
+        "Theo dõi trạng thái Từ trần"
+      ],
+      "source": "Tài liệu tập huấn STĐVĐT ngày 02/12/2026, slide 26–27."
+    }
+  },
+  "revisions": {
+    "CSDL009": {
+      "answer": "Theo tập huấn 02/12/2026, chức năng miễn trực tiếp cũ của Sổ tay sẽ dừng; dữ liệu cũ đưa vào tab Chờ xác nhận để chi ủy rà soát, xác nhận lại và xử lý liên thông CSDL4.0. CSDL4.0 lưu thông tin chính thức của kỳ miễn và lịch sử. Tuổi cao sức yếu do chi bộ quyết định, báo cấp trên biết; lý do khác cần cấp trên có thẩm quyền quyết định. Nếu trạng thái hai hệ thống lệch, đối chiếu từng kỳ và tiến trình xử lý, phối hợp đơn vị quản lý; không tự tạo lại đề nghị trùng.\nNguồn: Tập huấn 02/12/2026, slide 19–23.",
+      "updated": "2026-12-02"
+    },
+    "STDV023": {
+      "answer": "Hướng dẫn hỗ trợ trước đây ghi nhận đảng viên đang miễn sinh hoạt không nằm trong danh sách cuộc họp/điểm danh. Tài liệu tập huấn 02/12/2026 không xác nhận lại cơ chế điểm danh của phiên bản mới. Nếu kỳ miễn đã kết thúc mà người đó vẫn vắng khỏi danh sách, kiểm tra trạng thái kỳ miễn chính thức, lịch sử/tiến trình xử lý trên Sổ tay và CSDL4.0, rồi báo hỗ trợ nếu không đồng bộ.",
+      "updated": "2026-12-02"
+    },
+    "STDV024": {
+      "answer": "Theo tập huấn 02/12/2026, dữ liệu miễn cũ được đưa vào Chờ xác nhận của chi ủy để rà soát. Trên chức năng mới, kiểm tra Lịch sử miễn SHĐ, Đề nghị miễn SHĐ và trạng thái tại CSDL4.0. Nếu miễn có thời hạn đã hết, tài liệu nêu kỳ miễn tự kết thúc; nếu tuổi cao sức yếu muốn trở lại, đảng viên gửi đề nghị kết thúc kỳ đang áp dụng. Trường hợp sai dữ liệu hoặc lệch đồng bộ, phối hợp chi ủy và đơn vị quản lý hồ sơ trên CSDL4.0, không lập lại đề nghị trùng.\nNguồn: Tập huấn 02/12/2026, slide 19–23; HDSD Web trang 13–16.",
+      "updated": "2026-12-02"
+    },
+    "STDV060": {
+      "answer": "Kiểm tra tab Chờ xác nhận của chi ủy vì dữ liệu miễn theo chức năng cũ được chuyển vào đây để rà soát, xác nhận lại. Đối chiếu từng kỳ miễn chính thức và tiến trình trên STĐVĐT với CSDL4.0. Nếu dữ liệu nguồn đã đúng nhưng số liệu vẫn lệch, báo đơn vị quản lý/kỹ thuật kiểm tra đồng bộ; chưa có căn cứ để tự sửa số thống kê.\nNguồn: Tập huấn 02/12/2026, slide 19–23.",
+      "updated": "2026-12-02"
+    },
+    "STDV061": {
+      "answer": "Trước hết kiểm tra trường hợp miễn được chọn. Tuổi cao sức yếu: không phải nhập ô Lý do, ngày kết thúc để trống. Không vì tuổi cao sức yếu: phải chọn Lý do và nhập ngày bắt đầu, kết thúc; chọn Lý do khác thì nhập Nội dung lý do. Đổi trường hợp làm xóa dữ liệu đã nhập ở các ô Lý do, Nội dung lý do và Ngày kết thúc. Nếu đúng trường hợp nhưng ô vẫn lỗi, báo hỗ trợ kỹ thuật kèm ảnh đã che thông tin cá nhân.\nNguồn: HDSD Web trang 35; Tập huấn 02/12/2026, slide 21.",
+      "updated": "2026-12-02"
+    }
+  }
+});
