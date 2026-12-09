@@ -1046,8 +1046,14 @@ function stdvDecVisual(x){
  const boxes=steps.map((step,i)=>{const y=top+i*gap,ls=wrap(step);return '<g><rect x="16" y="'+y+'" width="448" height="70" rx="12" fill="#fff" stroke="#cbdbe6"/><circle cx="44" cy="'+(y+35)+'" r="16" fill="#9d1420"/><text x="44" y="'+(y+40)+'" text-anchor="middle" fill="white" font-size="16" font-weight="bold">'+(i+1)+'</text>'+ls.map((v,j)=>'<text x="72" y="'+(y+35-(ls.length-1)*10+j*20+5)+'" fill="#243b50" font-size="17" font-weight="600">'+E(v)+'</text>').join('')+'</g>'+(i<steps.length-1?'<path d="M240 '+(y+72)+' v12 m-5 -5 l5 5 5 -5" fill="none" stroke="#9d1420" stroke-width="2"/>':'')}).join('');
  return '<figure class="qa-inline-photo" style="margin:16px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+E('Sơ đồ minh họa '+d.title)+'" style="display:block;width:100%;height:auto;max-width:600px;margin:auto;background:#f0f5f8;border-radius:12px;font-family:Arial,sans-serif">'+boxes+'</svg><figcaption>Sơ đồ minh họa biên tập từ tài liệu tập huấn, không phải ảnh chụp giao diện. '+E(d.source)+'</figcaption></figure>';
 }
+function stdvDecPhotos(x){
+ const history={src:'assets/stdv-20261202-lich-su.svg',alt:'Ảnh trích màn hình Lịch sử miễn SHĐ và Đề nghị miễn SHĐ',caption:'Tài liệu HDSD Web – Miễn sinh hoạt: giao diện lịch sử và đề nghị, ảnh đã cắt bỏ thông tin cá nhân.'};
+ const form={src:'assets/stdv-20261202-bieu-mau.svg',alt:'Ảnh trích biểu mẫu lập đề nghị miễn sinh hoạt trên Web',caption:'Tài liệu HDSD Web – Miễn sinh hoạt: biểu mẫu đề nghị, ảnh đã cắt bỏ thông tin cá nhân.'};
+ const photos=({STDV118:[form],STDV119:[history],STDV120:[history,form],STDV121:[history],STDV125:[history]})[x.id]||[];
+ return photos.map(p=>'<figure class="qa-inline-photo"><a href="'+E(p.src)+'" target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh hướng dẫn kích thước lớn"><img loading="lazy" decoding="async" src="'+E(p.src)+'" alt="'+E(p.alt)+'" style="width:100%;height:auto;max-width:900px"></a><figcaption>'+E(p.caption)+'</figcaption></figure>').join('');
+}
 function qaAnswerContent(x){
- if(qaIsNew(x))return '<div class="answer qa-inline-answer">'+String(x.answer||'').split(/\n+/).map(line=>line.trim()).filter(Boolean).map(line=>'<p class="qa-answer-step">'+E(line)+'</p>').join('')+stdvDecVisual(x)+'</div>';
+ if(qaIsNew(x))return '<div class="answer qa-inline-answer">'+String(x.answer||'').split(/\n+/).map(line=>line.trim()).filter(Boolean).map(line=>'<p class="qa-answer-step">'+E(line)+'</p>').join('')+stdvDecVisual(x)+stdvDecPhotos(x)+'</div>';
  if(x.id==='QA124')return qaLegalAnswer(x);
  const photoSet=state.demo?[]:(window.CDSTUHUE_V36_QA?.media?.[x.id]||[]);
  const pics=photoSet.filter(p=>p.reviewed===true&&/^assets\/img\/v36-(?:photo-\d{2,3}|pdf)-[a-z0-9-]+\.(?:png|jpe?g)$/.test(p.src)&&typeof p.after==='string');
